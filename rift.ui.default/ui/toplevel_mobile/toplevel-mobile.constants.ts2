@@ -222,12 +222,15 @@ export const SidebarToggle = {
   SOURCE_W: 33,
   SOURCE_H: 36,
   SOURCE_Y: 8,
-  COLUMN_X: 10,
   COLUMN_W: 4,
   COLUMN_SOURCE_X: 6,
-  ARROW_X: 18,
   ARROW_W: 12,
-  ARROW_SOURCE_X: 3,
+  CLOSED_COLUMN_X: 10,
+  CLOSED_ARROW_X: 18,
+  CLOSED_ARROW_SOURCE_X: 16,
+  OPEN_COLUMN_X: 26,
+  OPEN_ARROW_X: 10,
+  OPEN_ARROW_SOURCE_X: 18,
 };
 
 export const Inset = {

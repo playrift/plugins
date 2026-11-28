@@ -1403,9 +1403,14 @@ function RightTabs(): Component {
 
 function SidebarToggleStone(): Component {
   const stripShown: Int = useDerived(() => sidebarShown());
+  const [expansionDisabled] = useState(mobileTabExpansionDisabled);
   const shown: Boolean = stripShown === 1;
-  const stone: Sprite = shown ? GameSprites.tli_button01_square_40x40_2 : NoSprite.NONE;
+  const collapsed: Boolean = expansionDisabled === 1;
   const label: String = shown ? SidebarToggleOption.HIDE : SidebarToggleOption.SHOW;
+  const columnX: Int = shown ? SidebarToggle.OPEN_COLUMN_X : SidebarToggle.CLOSED_COLUMN_X;
+  const arrowX: Int = shown ? SidebarToggle.OPEN_ARROW_X : SidebarToggle.CLOSED_ARROW_X;
+  const arrowSourceX: Int = shown ? SidebarToggle.OPEN_ARROW_SOURCE_X : SidebarToggle.CLOSED_ARROW_SOURCE_X;
+  const arrowIcon: Sprite = shown ? GameSprites.side_icons_41 : GameSprites.side_icons_42;
   const stoneY: Int = Frame.STONE_PITCH * 6;
   const iconY: Int = stoneY + SidebarToggle.ICON_Y;
 
@@ -1417,12 +1422,13 @@ function SidebarToggleStone(): Component {
         y={stoneY}
         w={Frame.STONE}
         h={Frame.STONE}
-        sprite={stone}
+        sprite={GameSprites.tli_button01_square_40x40_0}
+        hide={collapsed}
         noClickThrough
         options={[label]}
         onOptionSelect={() => toggleSidebar()}
       />
-      <layer ref={sidebarToggleColumnRef} x={SidebarToggle.COLUMN_X} y={iconY} w={SidebarToggle.COLUMN_W} h={SidebarToggle.ICON_H}>
+      <layer ref={sidebarToggleColumnRef} x={columnX} y={iconY} w={SidebarToggle.COLUMN_W} h={SidebarToggle.ICON_H} hide={collapsed}>
         <sprite
           x={-SidebarToggle.COLUMN_SOURCE_X}
           y={-SidebarToggle.SOURCE_Y}
@@ -1431,14 +1437,13 @@ function SidebarToggleStone(): Component {
           sprite={GameSprites.side_icons_41}
         />
       </layer>
-      <layer ref={sidebarToggleArrowRef} x={SidebarToggle.ARROW_X} y={iconY} w={SidebarToggle.ARROW_W} h={SidebarToggle.ICON_H}>
+      <layer ref={sidebarToggleArrowRef} x={arrowX} y={iconY} w={SidebarToggle.ARROW_W} h={SidebarToggle.ICON_H} hide={collapsed}>
         <sprite
-          x={-SidebarToggle.ARROW_SOURCE_X}
+          x={-arrowSourceX}
           y={-SidebarToggle.SOURCE_Y}
           w={SidebarToggle.SOURCE_W}
           h={SidebarToggle.SOURCE_H}
-          sprite={GameSprites.side_icons_41}
-          hflip
+          sprite={arrowIcon}
         />
       </layer>
     </>

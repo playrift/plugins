@@ -1114,13 +1114,16 @@ const COLLAPSE_CONTENT_TOP = 8;
 const COLLAPSE_CONTENT_H = 23;
 const COLLAPSE_ICON_W = 33;
 const COLLAPSE_GRID_TO_ARROW_GAP = COLLAPSE_ARROW_LEFT - (COLLAPSE_GRID_LEFT + 8);
-const LIT_STONE = 'tli_button01_square_40x40_2';
+const COLLAPSED_ICON = 'side_icons_42';
+const COLLAPSED_ARROW_LEFT = 16;
+const PLAIN_STONE = 'tli_button01_square_40x40_0';
 const SHOW_SIDEBAR = 'Show Sidebar';
 const HIDE_SIDEBAR = 'Hide Sidebar';
 
 async function mobileWithSidebar(sides = [9, 11]) {
   const sidebar = { shown: 1, told: [] };
   const builtins = {
+    on_mobile: () => 1,
     sidebar_shown: () => sidebar.shown,
     sidebar_set_shown: (shown) => {
       sidebar.told.push(shown);
@@ -1139,6 +1142,32 @@ const pressToggle = (ui) => {
   toggleStone(ui).option(1);
   ui.cycles(2);
 };
+
+const toggleColumn = (ui) => ui.component(MOBILE, 'toplevel_mobile_sidebar_toggle_column');
+
+const toggleArrow = (ui) => ui.component(MOBILE, 'toplevel_mobile_sidebar_toggle_arrow');
+
+const arrowIcon = (ui) => toggleArrow(ui).children[0].spriteName;
+
+const pressCollapse = (ui, option) => {
+  ui.find(MOBILE, { option }).option(1);
+  ui.cycles(2);
+};
+
+function togglePieces(ui) {
+  const column = toggleColumn(ui);
+  const arrow = toggleArrow(ui);
+  const [columnSprite] = column.children;
+  const [arrowSprite] = arrow.children;
+  return {
+    column: column.bounds,
+    arrow: arrow.bounds,
+    columnIcon: columnSprite.spriteName,
+    arrowIcon: arrowSprite.spriteName,
+    columnCrop: column.bounds.x - columnSprite.bounds.x,
+    arrowCrop: arrow.bounds.x - arrowSprite.bounds.x,
+  };
+}
 
 test('on the phone frame the Settings tab and its wrench sit in the row Account had, under Friends', async () => {
   const { ui } = await mobileWithSidebar();
@@ -1162,34 +1191,79 @@ test('the phone frame draws no Account tab and offers none of its options, even 
   }
 });
 
-test('the phone frame\'s sidebar toggle is the bottom stone of the right column, beside collapse, its box column and left arrow centred in it', async () => {
+test('the phone frame\'s sidebar toggle is the bottom stone of the right column, beside collapse, on the plain stone', async () => {
   const { ui } = await mobileWithSidebar();
   const settings = ui.find(MOBILE, { option: 'Settings' }).bounds;
   const stone = toggleStone(ui).bounds;
   const collapseStone = ui.find(MOBILE, { option: 'Show Less' }).bounds;
-  const collapseIcon = shownIn(ui, 'toplevel_mobile_tabs_left').find((component) => component.spriteName === COLLAPSE_ICON);
-  const column = ui.component(MOBILE, 'toplevel_mobile_sidebar_toggle_column');
-  const arrow = ui.component(MOBILE, 'toplevel_mobile_sidebar_toggle_arrow');
-  const [columnSprite] = column.children;
-  const [arrowSprite] = arrow.children;
 
   assert.deepEqual([stone.x, stone.y, stone.width, stone.height], [settings.x, settings.y + STONE_PITCH, settings.width, settings.height]);
   assert.equal(stone.y, collapseStone.y, 'beside collapse');
   assert.equal(toggleStone(ui).hidden, false);
+  assert.equal(toggleStone(ui).spriteName, PLAIN_STONE);
+});
 
-  assert.equal(columnSprite.spriteName, COLLAPSE_ICON, 'the box column is the collapse icon');
-  assert.equal(arrowSprite.spriteName, COLLAPSE_ICON, 'the arrow is the collapse icon');
-  assert.equal(column.bounds.width, COLLAPSE_BOX_COLUMN_W, 'one box column');
-  assert.equal(column.bounds.x - columnSprite.bounds.x, COLLAPSE_GRID_LEFT, 'its first box column');
-  assert.equal(arrow.bounds.width, COLLAPSE_ARROW_W, 'the arrow alone');
-  assert.equal(arrow.bounds.x - arrowSprite.bounds.x, COLLAPSE_ICON_W - (COLLAPSE_ARROW_LEFT + COLLAPSE_ARROW_W), 'its arrow, mirrored');
+test('while the strip is hidden the toggle shows | < centred on its stone: collapse\'s box column, then the game\'s own left arrow, from the collapsed icon as drawn', async () => {
+  const { ui } = await mobileWithSidebar();
+  const stone = toggleStone(ui).bounds;
+  const collapseIcon = shownIn(ui, 'toplevel_mobile_tabs_left').find((component) => component.spriteName === COLLAPSE_ICON);
+  const pieces = togglePieces(ui);
 
-  assert.equal(arrow.bounds.x - (column.bounds.x + column.bounds.width), COLLAPSE_GRID_TO_ARROW_GAP, 'the gap collapse has');
-  assert.equal(column.bounds.x - stone.x, stone.x + stone.width - (arrow.bounds.x + arrow.bounds.width), 'centred across');
-  for (const piece of [column, arrow]) {
-    assert.equal(piece.bounds.y, collapseIcon.bounds.y + COLLAPSE_CONTENT_TOP, 'level with collapse');
-    assert.equal(piece.bounds.height, COLLAPSE_CONTENT_H);
+  assert.equal(toggleStone(ui).spriteName, PLAIN_STONE, 'the plain stone');
+  assert.equal(pieces.columnIcon, COLLAPSE_ICON, 'the box column is the collapse icon\'s');
+  assert.equal(pieces.column.width, COLLAPSE_BOX_COLUMN_W, 'one box column');
+  assert.equal(pieces.columnCrop, COLLAPSE_GRID_LEFT, 'its first box column');
+  assert.equal(pieces.arrowIcon, COLLAPSED_ICON, 'the arrow is the collapsed icon\'s');
+  assert.equal(pieces.arrow.width, COLLAPSE_ARROW_W, 'the arrow alone');
+  assert.equal(pieces.arrowCrop, COLLAPSED_ARROW_LEFT, 'its left arrow, as drawn, unflipped');
+
+  assert.equal(pieces.arrow.x - (pieces.column.x + pieces.column.width), COLLAPSE_GRID_TO_ARROW_GAP, 'the column left of the arrow, with the gap collapse has');
+  assert.equal(pieces.column.x - stone.x, stone.x + stone.width - (pieces.arrow.x + pieces.arrow.width), 'centred across');
+  for (const piece of [pieces.column, pieces.arrow]) {
+    assert.equal(piece.y, collapseIcon.bounds.y + COLLAPSE_CONTENT_TOP, 'level with collapse');
+    assert.equal(piece.height, COLLAPSE_CONTENT_H);
   }
+});
+
+test('while the strip is shown the toggle stays on the plain stone and shows > | centred on it: collapse\'s own right arrow, as drawn, then its box column', async () => {
+  const { ui } = await mobileWithSidebar();
+  pressToggle(ui);
+  const stone = toggleStone(ui).bounds;
+  const collapseIcon = shownIn(ui, 'toplevel_mobile_tabs_left').find((component) => component.spriteName === COLLAPSE_ICON);
+  const pieces = togglePieces(ui);
+
+  assert.equal(toggleStone(ui).spriteName, PLAIN_STONE, 'the plain stone, never the lit one');
+  assert.equal(pieces.arrowIcon, COLLAPSE_ICON, 'the arrow is the collapse icon\'s');
+  assert.equal(pieces.arrow.width, COLLAPSE_ARROW_W, 'the arrow alone');
+  assert.equal(pieces.arrowCrop, COLLAPSE_ARROW_LEFT, 'its right arrow, as drawn, unflipped');
+  assert.equal(pieces.columnIcon, COLLAPSE_ICON, 'the box column is the collapse icon\'s');
+  assert.equal(pieces.column.width, COLLAPSE_BOX_COLUMN_W, 'one box column');
+  assert.equal(pieces.columnCrop, COLLAPSE_GRID_LEFT, 'its first box column');
+
+  assert.equal(pieces.column.x - (pieces.arrow.x + pieces.arrow.width), COLLAPSE_GRID_TO_ARROW_GAP, 'the arrow left of the column, with the gap collapse has');
+  assert.equal(pieces.arrow.x - stone.x, stone.x + stone.width - (pieces.column.x + pieces.column.width), 'centred across');
+  for (const piece of [pieces.column, pieces.arrow]) {
+    assert.equal(piece.y, collapseIcon.bounds.y + COLLAPSE_CONTENT_TOP, 'level with collapse');
+    assert.equal(piece.height, COLLAPSE_CONTENT_H);
+  }
+});
+
+test('collapsing the phone tabs hides the sidebar toggle\'s stone and icon with them, and expanding them shows it again', async () => {
+  const { ui, sidebar } = await mobileWithSidebar();
+  const toggle = () => [toggleStone(ui), toggleColumn(ui), toggleArrow(ui)].map((component) => component.hidden);
+
+  assert.deepEqual(toggle(), [false, false, false], 'tabs shown');
+
+  pressCollapse(ui, 'Show Less');
+  assert.deepEqual(toggle(), [true, true, true], 'tabs collapsed');
+
+  sidebar.shown = 1;
+  ui.cycles(2);
+  assert.deepEqual(toggle(), [true, true, true], 'tabs collapsed, the strip shown');
+
+  pressCollapse(ui, 'Show More');
+  assert.deepEqual(toggle(), [false, false, false], 'tabs expanded again');
+  assert.deepEqual(sidebar.told, [0], 'collapsing told the client nothing');
 });
 
 const offered = (ui) => toggleStone(ui).options.filter((option) => option !== '');
@@ -1220,11 +1294,12 @@ test('the desktop frames make no sidebar call when they load, on the kit\'s own 
   }
 });
 
-test('the phone frame on the kit\'s own desktop client asks to hide the strip, which stays shown, so the toggle stays lit', async () => {
+test('the phone frame on the kit\'s own desktop client asks to hide the strip, which stays shown, so the toggle shows > | and offers to hide it', async () => {
   const ui = await frameWithTabs(MOBILE, [9, 11]);
 
   assert.deepEqual(ui.calls('sidebar_set_shown'), [{ builtin: 'sidebar_set_shown', args: '0' }]);
-  assert.equal(toggleStone(ui).spriteName, LIT_STONE);
+  assert.equal(toggleStone(ui).spriteName, PLAIN_STONE);
+  assert.equal(arrowIcon(ui), COLLAPSE_ICON);
   assert.deepEqual(offered(ui), [HIDE_SIDEBAR]);
 });
 
@@ -1240,17 +1315,20 @@ test('a press on the toggle while the strip is hidden shows it, and a press whil
   assert.equal(sidebar.shown, 0);
 });
 
-test('the toggle is plain and offers its show option while the strip is hidden, and is lit and offers its hide option while it is shown', async () => {
+test('the toggle stays on the plain stone, offering its show option with | < while the strip is hidden, and its hide option with > | while it is shown', async () => {
   const { ui } = await mobileWithSidebar();
-  assert.equal(toggleStone(ui).sprite, NO_STONE);
+  assert.equal(toggleStone(ui).spriteName, PLAIN_STONE);
+  assert.equal(arrowIcon(ui), COLLAPSED_ICON);
   assert.deepEqual(offered(ui), [SHOW_SIDEBAR]);
 
   pressToggle(ui);
-  assert.equal(toggleStone(ui).spriteName, LIT_STONE);
+  assert.equal(toggleStone(ui).spriteName, PLAIN_STONE);
+  assert.equal(arrowIcon(ui), COLLAPSE_ICON);
   assert.deepEqual(offered(ui), [HIDE_SIDEBAR]);
 
   pressToggle(ui);
-  assert.equal(toggleStone(ui).sprite, NO_STONE);
+  assert.equal(toggleStone(ui).spriteName, PLAIN_STONE);
+  assert.equal(arrowIcon(ui), COLLAPSED_ICON);
   assert.deepEqual(offered(ui), [SHOW_SIDEBAR]);
 });
 
@@ -1259,12 +1337,14 @@ test('the toggle follows the strip shown and hidden from outside it, as a panel 
 
   sidebar.shown = 1;
   ui.cycles(2);
-  assert.equal(toggleStone(ui).spriteName, LIT_STONE);
+  assert.equal(toggleStone(ui).spriteName, PLAIN_STONE);
+  assert.equal(arrowIcon(ui), COLLAPSE_ICON);
   assert.deepEqual(offered(ui), [HIDE_SIDEBAR]);
 
   sidebar.shown = 0;
   ui.cycles(2);
-  assert.equal(toggleStone(ui).sprite, NO_STONE);
+  assert.equal(toggleStone(ui).spriteName, PLAIN_STONE);
+  assert.equal(arrowIcon(ui), COLLAPSED_ICON);
   assert.deepEqual(offered(ui), [SHOW_SIDEBAR]);
 
   assert.deepEqual(sidebar.told, [0], 'the toggle told the client nothing');
