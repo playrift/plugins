@@ -35,6 +35,7 @@ export enum GameframeSlot {
   SIDE11,
   SIDE12,
   SIDE13,
+  COUNT,
 }
 
 export function gameframeSlot(slot: GameframeSlot): ComponentId {

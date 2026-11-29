@@ -1,0 +1,34 @@
+import { CS2 } from 'ts2';
+
+import { hideChatWhileHeld } from '../toplevel_mobile/toplevel-mobile.chat';
+import { GameframeSlot, gameframeSlot } from './lib.gameframe';
+import { toplevelComponents } from './lib.helpers';
+import { mobileGameframe } from './lib.overlay';
+
+export function signalHighPriorityInterface(component: ComponentId): void {
+  if (!mobileGameframe(toplevelComponents())) {
+    return;
+  }
+
+  const slot: Int = frameSlotHolding(component);
+  if (slot === -1) {
+    return;
+  }
+
+  hideChatWhileHeld(slot);
+}
+
+function frameSlotHolding(component: ComponentId): Int {
+  let parent: ComponentId = CS2.if_parent_layer_get(component);
+  while (parent !== -1) {
+    let slot: Int = 0;
+    while (slot < GameframeSlot.COUNT) {
+      if (gameframeSlot(slot) === parent) {
+        return slot;
+      }
+      slot = slot + 1;
+    }
+    parent = CS2.if_parent_layer_get(parent);
+  }
+  return -1;
+}

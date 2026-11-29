@@ -13,4 +13,6 @@ export const graveStart = sessionState(-1);
 
 export const graveElapsed = sessionState(0);
 
-export const chatHiddenForModal = sessionState(0);
+export const chatHidingSlots = sessionState(0);
+
+export const mainmodalHeld = sessionState(0);

@@ -1,9 +1,12 @@
-import { useState } from 'ts2';
+import { CS2, useState } from 'ts2';
 import { toplevelMainmodalBgColour, toplevelMainmodalBgTrans } from '../lib/game/varcs';
 import { ToplevelComponents } from '../lib/lib.constants';
 import { onMobile, toplevelComponents } from '../lib/lib.helpers';
 import { Modal, Panel, hudContainerFrontRef, mainmodalRef } from './toplevel-mobile.constants';
+import { GameframeSlot } from '../lib/lib.gameframe';
+import { hideChatWhileHeld } from './toplevel-mobile.chat';
 import { chatboxOff, switchSidePanel } from './toplevel-mobile.helpers';
+import { mainmodalHeld } from './toplevel-mobile.state';
 
 export function toplevelMainmodalOpen(colour: Int, trans: Int): void {
   mainmodalBackground(colour, trans);
@@ -30,4 +33,20 @@ export function mobileMainmodalOpen(): void {
   } else if (chatboxOff()) {
     switchSidePanel(Panel.NONE, 0);
   }
+}
+
+export function mainmodalChanged(): void {
+  const held: Boolean = CS2.if_sub_has(mainmodalRef);
+  const [wasHeld, setWasHeld] = useState(mainmodalHeld);
+  if (!held) {
+    setWasHeld(0);
+    return;
+  }
+  if (wasHeld === 1) {
+    return;
+  }
+
+  setWasHeld(1);
+  mobileMainmodalOpen();
+  hideChatWhileHeld(GameframeSlot.VIEWPORT);
 }

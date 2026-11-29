@@ -24,3 +24,6 @@ orbs = "toplevel_mobile_orbs"
 [[on_show]]
 script = "lib.lib.helpers.settingsClientMode"
 arguments = [1]
+
+[[on_hide]]
+script = "toplevel_mobile.toplevel-mobile.chat.mobileChatHidingRelease"

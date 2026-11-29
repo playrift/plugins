@@ -2,7 +2,7 @@ id      = rift.ui.default
 name    = Default UI
 author  = Rift
 description = Provides a bulk of the basic game UI. Top-level interfaces `resizable`, `classic` and `mobile`. The chat box, equipment, friends list, inventory, logout and minimap orbs.
-version = 1.0.7
+version = 1.0.8
 engine  = "^1.3.0"
 entry   = co.playrift.ui.default.DefaultUiPackage
 

@@ -2,30 +2,68 @@ import { CS2, useState } from 'ts2';
 
 import { chatboxBackground, chatboxRelayout } from '../chatbox/chatbox-chrome';
 import { chatView, chatViewSaved, mobileChatboxDisabled, mobileChatboxFiltersDisabled } from '../lib/game/varcs';
+import { GameframeSlot, gameframeSlot } from '../lib/lib.gameframe';
 import { toplevelComponents } from '../lib/lib.helpers';
 import { mobileGameframe } from '../lib/lib.overlay';
-import { Modal, mainmodalRef } from './toplevel-mobile.constants';
+import { Modal } from './toplevel-mobile.constants';
 import { touchDodgers } from './toplevel-mobile.helpers';
-import { chatHiddenForModal } from './toplevel-mobile.state';
+import { chatHidingSlots, mainmodalHeld } from './toplevel-mobile.state';
 
 export function mobileHidechatEntrypoint(target: Int, frame: Int): void {
   if (!mobileGameframe(toplevelComponents())) {
     return;
   }
-  if (mobileHidechat()) {
-    const [, setArmed] = useState(chatHiddenForModal);
-    setArmed(1);
+
+  hideChatWhileHeld(GameframeSlot.VIEWPORT);
+}
+
+export function hideChatWhileHeld(slot: Int): void {
+  const hidden: Boolean = mobileHidechat();
+  const [armed, setArmed] = useState(chatHidingSlots);
+  if (!hidden && armed === 0) {
+    return;
   }
+
+  setArmed(CS2.bit_set(armed, slot));
+  touchDodgers();
 }
 
 export function mobileHidechatCheck(): void {
-  const [armed, setArmed] = useState(chatHiddenForModal);
-  if (armed !== 1) {
+  const [armed, setArmed] = useState(chatHidingSlots);
+  if (armed === 0) {
     return;
   }
-  if (CS2.if_sub_has(mainmodalRef)) {
+
+  let stillHeld: Int = 0;
+  let slot: Int = 0;
+  while (slot < GameframeSlot.COUNT) {
+    if (CS2.testbit(armed, slot) && CS2.if_sub_has(gameframeSlot(slot))) {
+      stillHeld = CS2.bit_set(stillHeld, slot);
+    }
+    slot = slot + 1;
+  }
+  if (stillHeld === armed) {
     return;
   }
+
+  setArmed(stillHeld);
+  if (stillHeld !== 0) {
+    return;
+  }
+
+  mobileShowchat();
+  touchDodgers();
+}
+
+export function mobileChatHidingRelease(): void {
+  const [, setModalHeld] = useState(mainmodalHeld);
+  setModalHeld(0);
+
+  const [armed, setArmed] = useState(chatHidingSlots);
+  if (armed === 0) {
+    return;
+  }
+
   setArmed(0);
   mobileShowchat();
 }

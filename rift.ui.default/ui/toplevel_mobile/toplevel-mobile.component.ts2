@@ -164,6 +164,7 @@ import {
   touchBuffBarDodgers,
   touchDodgers,
 } from './toplevel-mobile.helpers';
+import { mobileChatFiltersToggle } from './toplevel-mobile.chat';
 import { toplevelMobileLoad } from './toplevel-mobile.keys';
 import { sidebarShown, toggleSidebar } from './toplevel-mobile.sidebar';
 import {
@@ -440,7 +441,7 @@ export function ToplevelMobile(): Component {
                 'Toggle Chatbox',
                 'Toggle Filters',
                 'Report player abuse',
-                'Toggle report minimenu option',
+                '',
                 'Report game bug',
               ]}
               onOptionSelect={(event) => chatToggleOp(event.option)}
@@ -1821,6 +1822,8 @@ function placeChatColumn(off: Boolean): void {
 function chatToggleOp(option: Int): void {
   if (option === 1) {
     toggleChatbox();
+  } else if (option === 2) {
+    mobileChatFiltersToggle();
   }
 }
 

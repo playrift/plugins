@@ -270,6 +270,35 @@ test('on a desktop, the chat input has no tap layer, and typing and sending a li
 });
 const CHAT_LIMIT = 80;
 
+test('on a phone, the chat toggle stone\'s Toggle Filters hides the chat filter stones, and again shows them', async () => {
+  const { ui } = await chatboxOn('toplevel_mobile', true);
+  const toggle = ui.component('toplevel_mobile', 'toplevel_mobile_chat_toggle');
+  const stones = () => ui.component('chatbox', 'chatbox_controls');
+  const toggleFilters = () => {
+    toggle.option(toggle.options.indexOf('Toggle Filters') + 1);
+    ui.cycles(3);
+  };
+
+  assert.equal(stones().hidden, false, 'the filter stones show before');
+
+  toggleFilters();
+  assert.equal(stones().hidden, true, 'Toggle Filters hides them');
+
+  toggleFilters();
+  assert.equal(stones().hidden, false, 'Toggle Filters again shows them');
+});
+
+test('the phone chat toggle stone offers no "Toggle report minimenu option", and its Report game bug still reaches the server as option 5', async () => {
+  const { ui } = await chatboxOn('toplevel_mobile', true);
+  const toggle = ui.component('toplevel_mobile', 'toplevel_mobile_chat_toggle');
+
+  assert.ok(!toggle.options.includes('Toggle report minimenu option'), `it offers ${JSON.stringify(toggle.options)}`);
+
+  const before = ui.calls('if_button').length;
+  toggle.option(toggle.options.indexOf('Report game bug') + 1);
+  assert.deepEqual(ui.calls('if_button').slice(before).map((call) => call.args), ['"toplevel_mobile_chat_toggle", 5']);
+});
+
 const IN_CLAN = {
   activeclanchannel_affined_find: (group) => (group === 0 ? 1 : 0),
   activeclanchannel_user_slot_get: () => 0,

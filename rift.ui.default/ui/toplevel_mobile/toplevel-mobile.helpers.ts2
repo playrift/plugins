@@ -36,6 +36,7 @@ import {
   sidemodalRef,
 } from './toplevel-mobile.constants';
 import { mobileHidechatCheck } from './toplevel-mobile.chat';
+import { mainmodalChanged } from './toplevel-mobile.modal';
 import { DESELECTS_OPEN_TAB } from './toplevel-mobile.data';
 import { GameSounds, GameSprites } from '../game-assets';
 import { entityHighlightsAvailable } from '../lib/lib.client';
@@ -148,6 +149,7 @@ export function gameframeSubChanged(): void {
     setMobileFullscreen(0);
   }
   setMobileSideModalOpen(CS2.if_sub_has(sidemodalRef) ? 1 : 0);
+  mainmodalChanged();
   mobileHidechatCheck();
 }
 
