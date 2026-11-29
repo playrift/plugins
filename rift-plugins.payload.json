@@ -2,7 +2,7 @@
   "repository": "Rift",
   "product": "plugin-index",
   "channel": "stable",
-  "seq": 35,
+  "seq": 36,
   "plugins": [
     {
       "id": "rift.ui.default",
@@ -228,7 +228,7 @@
       "author": "Rift",
       "description": "Provides the basic combat feedback elements: hitsplats, health bars, prayer icons, and skulls.",
       "licence": "MIT",
-      "source": "https://github.com/playrift/plugins/tree/rift.default.combat-visuals-1.0.1/rift.default.combat-visuals",
+      "source": "https://github.com/playrift/plugins/tree/rift.default.combat-visuals-1.1.0/rift.default.combat-visuals",
       "versions": [
         {
           "version": "1.0.0",
@@ -249,6 +249,16 @@
           "jar": "https://github.com/playrift/plugins/releases/download/rift.default.combat-visuals-1.0.1/rift.default.combat-visuals-1.0.1.jar",
           "sha256": "d5800bf2fe3c790fd26e07d45c4499254d356e05d202f57985679f42ebe2098e",
           "size": 42376
+        },
+        {
+          "version": "1.1.0",
+          "engine": "^1.0.0",
+          "depends": {},
+          "optional": {},
+          "ts2_binding": "ts2-kotlin/2",
+          "jar": "https://github.com/playrift/plugins/releases/download/rift.default.combat-visuals-1.1.0/rift.default.combat-visuals-1.1.0.jar",
+          "sha256": "6a6ca95c44782bbc0d940ad9033968e4ad466de05cac4b4d0e92baae24dee02d",
+          "size": 43588
         }
       ]
     },

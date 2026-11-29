@@ -52,8 +52,10 @@ player.addComponent(
 - **Health bars**: `health`, `shield`, `armour` and `charge`, each with a 30, 40, 50, 60, 80, 100, 120 or 140 pixel variant.
 - **Prayer icons**: `protect_melee`, `protect_ranged`, `protect_magic`, `retribution`, `smite`, `redemption`,
   `protect_ranged_magic`, `protect_melee_ranged`, `protect_melee_magic`, `protect_all`, `wrath`, `soul_split`,
-  `deflect_melee`, `deflect_ranged`, `deflect_magic`.
+  `deflect_melee`, `deflect_ranged`, `deflect_magic`, `deflect_melee_prerelease`, `deflect_ranged_prerelease`,
+  `deflect_magic_prerelease`, `gambit`, `rebuke`, `purge`, `vindication`, `ruinous_power_backing_0`,
+  `ruinous_power_backing_1`.
 - **Skulls**: `white_skull`, `red_skull`, `high_risk_skull`, `forinthry_surge_skull`, `deadman_skull`,
-  `deadman_skull_keys_1` to `deadman_skull_keys_5`.
-- **Not named yet**: `prayer_15` to `prayer_23`, and
-  `skull_14` to `skull_19`, `skull_21` to `skull_25`, `skull_28` to `skull_32`.
+  `deadman_skull_keys_1` to `deadman_skull_keys_5`, `forinthry_surge_deadman_skull`,
+  `forinthry_surge_deadman_skull_keys_1` to `forinthry_surge_deadman_skull_keys_5`, `bounty_hunter_unskulled_risk_1` to
+  `bounty_hunter_unskulled_risk_5`, `bounty_hunter_skulled_risk_1` to `bounty_hunter_skulled_risk_5`.
