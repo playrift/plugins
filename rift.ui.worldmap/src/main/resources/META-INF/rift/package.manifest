@@ -2,11 +2,11 @@ id      = rift.ui.worldmap
 name    = World map
 author  = Rift
 description = The world map UI, linked with your games world maps files.
-version = 1.0.1
-engine  = "^1.0.0"
+version = 1.0.2
+engine  = "^1.3.0"
 entry   = co.playrift.ui.worldmap.WorldMapPackage
 
-depends = rift.ui.default 1.0.0
+depends = rift.ui.default 1.0.8
 
 ts2     = META-INF/rift/ts2/
 

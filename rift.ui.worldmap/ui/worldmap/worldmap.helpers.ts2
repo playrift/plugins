@@ -2,6 +2,7 @@ import { CS2, useState } from 'ts2';
 
 import { keyboardTimeout, tooltipBuilt, worldmapSearching } from 'rift.ui.default/lib/game/varcs';
 import { clientClock, hasBit, playSound, textWidth } from 'rift.ui.default/lib/lib.engine';
+import { signalHighPriorityInterface } from 'rift.ui.default/lib/lib.high-priority-interface';
 import { Anchor, OverlayDodge, overlayInit } from 'rift.ui.default/lib/lib.overlay';
 
 import { KeyCategories, KeyHeaderRows, KeyRows, ToggleLabels } from './worldmap-key.data';
@@ -241,6 +242,15 @@ export function openMapList(): void {
   setListOpen(1);
 }
 
+function worldmapDodge(): Int {
+  const fullscreen: Boolean = CS2.if_top_get() === interfaceOf(dodgerRef);
+  if (fullscreen) {
+    return OverlayDodge.SAFE_AREA;
+  }
+
+  return OverlayDodge.MOBILE_SIDE_STRIP | OverlayDodge.MOBILE_CHATBOX;
+}
+
 export function worldmapOpen(): void {
   const [, setEmbedded] = useState(worldmapEmbedded);
   const [, setMapChoice] = useState(worldmapMapChoice);
@@ -253,7 +263,8 @@ export function worldmapOpen(): void {
   setMapChoice(WorldmapChoice.NOT_YET_DERIVED);
   setListOpen(0);
   setZoomChoice(WorldmapChoice.NONE);
-  overlayInit(dodgerRef, -1, OverlayDodge.SAFE_AREA, Anchor.CENTRE, Anchor.CENTRE, 0);
+  signalHighPriorityInterface(dodgerRef);
+  overlayInit(dodgerRef, -1, worldmapDodge(), Anchor.CENTRE, Anchor.CENTRE, 0);
   stopSearching();
   CS2.key_input_mode_all_set();
   toggleEffects(toggles);
