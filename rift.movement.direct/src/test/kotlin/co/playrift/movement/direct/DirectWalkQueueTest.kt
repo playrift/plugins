@@ -17,9 +17,13 @@ class DirectWalkQueueTest {
     private val ONE_EAST = Tile3(3201, 3200, 0)
     private val TWO_EAST = Tile3(3202, 3200, 0)
     private val THREE_EAST = Tile3(3203, 3200, 0)
+    private val FOUR_EAST = Tile3(3204, 3200, 0)
+    private val ONE_EAST_ONE_NORTH = Tile3(3201, 3201, 0)
 
     private const val EAST = 0.25
+    private const val NORTH = 0.0
     private const val DRAIN_CYCLES = 4
+    private const val ROUTE_DRAIN_CYCLES = 8
 
     private val intents = HashMap<Actor, FakeMoveIntent>()
 
@@ -47,13 +51,13 @@ class DirectWalkQueueTest {
   }
 
   @Test
-  fun `with more than one of its own steps left it adds none`() {
+  fun `with any of its own steps left it adds none`() {
     val actor = walker()
     intents.getValue(actor).push(EAST)
 
     plan(actor, 3)
     HeadlessWorld.cycle(DRAIN_CYCLES)
-    assertEquals(TWO_EAST, tileOf(actor))
+    assertEquals(ONE_EAST, tileOf(actor))
     assertFalse(actor.hasComponent<Moving>())
   }
 
@@ -72,7 +76,38 @@ class DirectWalkQueueTest {
   }
 
   @Test
-  fun `steps it did not add are never cleared`() {
+  fun `turned from east to north during a step, the next step goes north from the tile it reaches`() {
+    val actor = walker()
+    val intent = intents.getValue(actor)
+    intent.push(EAST)
+    plan(actor, 2)
+    HeadlessWorld.cycle()
+    assertEquals(ONE_EAST, tileOf(actor))
+
+    intent.push(NORTH)
+    plan(actor, 1)
+    HeadlessWorld.cycle(DRAIN_CYCLES)
+    assertEquals(ONE_EAST_ONE_NORTH, tileOf(actor))
+  }
+
+  @Test
+  fun `released during a step, it takes no further step once at the tile centre`() {
+    val actor = walker()
+    val intent = intents.getValue(actor)
+    intent.push(EAST)
+    plan(actor, 2)
+    HeadlessWorld.cycle()
+    assertEquals(ONE_EAST, tileOf(actor))
+
+    intent.release()
+    plan(actor, 1)
+    HeadlessWorld.cycle(DRAIN_CYCLES)
+    assertEquals(ONE_EAST, tileOf(actor))
+    assertFalse(actor.hasComponent<Moving>())
+  }
+
+  @Test
+  fun `steps it did not add are never cleared, and a push seen while they are walked steps once they end`() {
     val actor = walker()
     val intent = intents.getValue(actor)
     val moving = actor.addComponent(Moving())
@@ -84,7 +119,13 @@ class DirectWalkQueueTest {
     plan(actor, 1)
     intent.release()
     plan(actor, 1)
-    HeadlessWorld.cycle(DRAIN_CYCLES)
-    assertEquals(THREE_EAST, tileOf(actor))
+    val tiles = (1..ROUTE_DRAIN_CYCLES).map {
+      HeadlessWorld.cycle()
+      plan(actor, 1)
+      tileOf(actor)
+    }
+
+    assertEquals(listOf(ONE_EAST, TWO_EAST, THREE_EAST, FOUR_EAST), tiles.distinct())
+    assertEquals(FOUR_EAST, tileOf(actor))
   }
 }

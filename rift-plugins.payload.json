@@ -2,7 +2,7 @@
   "repository": "Rift",
   "product": "plugin-index",
   "channel": "stable",
-  "seq": 38,
+  "seq": 39,
   "plugins": [
     {
       "id": "rift.ui.default",
@@ -567,7 +567,7 @@
       "author": "Rift",
       "description": "Bindings for controller and WASD keyboard movement.",
       "licence": "MIT",
-      "source": "https://github.com/playrift/plugins/tree/rift.movement.direct-1.0.0/rift.movement.direct",
+      "source": "https://github.com/playrift/plugins/tree/rift.movement.direct-1.1.0/rift.movement.direct",
       "versions": [
         {
           "version": "1.0.0",
@@ -580,6 +580,18 @@
           "jar": "https://github.com/playrift/plugins/releases/download/rift.movement.direct-1.0.0/rift.movement.direct-1.0.0.jar",
           "sha256": "0470543241b8f341e0b68880e1c8b878399c08f32450a887cf83eea8ef7de165",
           "size": 24976
+        },
+        {
+          "version": "1.1.0",
+          "engine": "^1.4.0",
+          "depends": {
+            "rift.actions.queue": "^1.0.0"
+          },
+          "optional": {},
+          "ts2_binding": "ts2-kotlin/2",
+          "jar": "https://github.com/playrift/plugins/releases/download/rift.movement.direct-1.1.0/rift.movement.direct-1.1.0.jar",
+          "sha256": "1ca9c46009754676edf0776c2aec32297b313fad5ab557bb398d5a298bf4ee77",
+          "size": 57780
         }
       ]
     }

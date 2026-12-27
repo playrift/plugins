@@ -1,6 +1,7 @@
 package co.playrift.movement.direct
 
 import rift.components.MoveIntent
+import rift.components.MoveKind
 import rift.entities.Entity
 
 internal interface MoveIntentReading {
@@ -12,8 +13,16 @@ internal interface MoveIntentReading {
   val receivedAtTick: Int
   val none: Boolean
   val active: Boolean
+  val tapped: Boolean
+  val pushSequence: Int
+  val heldMillis: Int
+  val facingAngle: Int
+  val kind: MoveKind?
+  val tappedKind: MoveKind?
 
   fun markApplied()
+
+  fun markRefused()
 }
 
 internal object MoveIntents {
@@ -37,7 +46,23 @@ private class EngineMoveIntent(private val moveIntent: MoveIntent) : MoveIntentR
 
   override val active: Boolean get() = moveIntent.active
 
+  override val tapped: Boolean get() = moveIntent.tapped
+
+  override val pushSequence: Int get() = moveIntent.pushSequence
+
+  override val heldMillis: Int get() = moveIntent.heldMillis
+
+  override val facingAngle: Int get() = moveIntent.facingAngle
+
+  override val kind: MoveKind? get() = moveIntent.kind
+
+  override val tappedKind: MoveKind? get() = moveIntent.tappedKind
+
   override fun markApplied() {
     moveIntent.markApplied()
+  }
+
+  override fun markRefused() {
+    moveIntent.markRefused()
   }
 }

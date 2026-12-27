@@ -7,7 +7,6 @@ import rift.components.Moving
 import rift.components.Position
 import rift.components.Running
 import rift.ecs.Anchor
-import rift.ecs.FacingSystem
 import rift.entities.Actor
 import rift.entities.Director
 import rift.entities.Entity
@@ -37,6 +36,8 @@ class DirectWalkTest {
     private const val EAST = 0.25
 
     private const val SETTLE_LIMIT = 60
+    private const val HELD_TICKS = 6
+    private const val AFTER_TAP_TICKS = 4
     private const val HELD_SCENE = "held_scene"
 
     private val intents = HashMap<Entity, FakeMoveIntent>()
@@ -48,7 +49,6 @@ class DirectWalkTest {
       HeadlessWorld.load("rift.actions.queue", "rift.movement.pathfinding", "rift.movement.pathfinding.bfs", "rift.movement.direct")
       World.composeAnchor(Anchor.MovementPlan, DirectWalkSystem)
       World.composeAnchor(Anchor.MovementRoute, BfsPathfindingSystem)
-      World.composeAnchor(Anchor.Main, FacingSystem)
       MoveIntents.intentOf = { entity -> intents[entity] }
     }
   }
@@ -85,6 +85,33 @@ class DirectWalkTest {
   }
 
   @Test
+  fun `a stick held six ticks walks six tiles, one each tick, with no tick that stands still`() {
+    val actor = walker()
+    intentOf(actor).push(EAST)
+
+    val tiles = (1..HELD_TICKS).map {
+      HeadlessWorld.cycle()
+      tileOf(actor)
+    }
+
+    assertEquals((1..HELD_TICKS).map { east -> SPAWN.transform(east, 0) }, tiles)
+  }
+
+  @Test
+  fun `a tap walks exactly one tile`() {
+    val actor = walker()
+    val intent = intentOf(actor)
+    intent.push(EAST)
+    HeadlessWorld.cycle()
+
+    intent.release()
+    HeadlessWorld.cycle(AFTER_TAP_TICKS)
+
+    assertEquals(ONE_EAST, tileOf(actor))
+    assertFalse(actor.hasComponent<Moving>())
+  }
+
+  @Test
   fun `blocked outright, the player turns to face that way and does not step`() {
     val actor = walker()
     assertFalse(World.collisionView(actor).canTraverse(BEFORE_THE_WALL, Direction.East))
@@ -102,23 +129,29 @@ class DirectWalkTest {
   }
 
   @Test
-  fun `with the run orb on it takes two steps a tick`() {
+  fun `with the run orb on it walks its first tile and then takes two steps a tick`() {
     val actor = walker()
     actor.addComponent(Running())
     intentOf(actor).push(EAST)
 
     HeadlessWorld.cycle()
-    assertEquals(TWO_EAST, tileOf(actor))
+    assertEquals(ONE_EAST, tileOf(actor))
+
+    HeadlessWorld.cycle()
+    assertEquals(THREE_EAST, tileOf(actor))
     assertTrue(actor.hasComponent<Running>())
   }
 
   @Test
-  fun `with the intent asking to run it takes two steps a tick, and never turns the run orb on`() {
+  fun `with the intent asking to run it walks its first tile and then takes two steps a tick, and never turns the run orb on`() {
     val actor = walker()
     intentOf(actor).push(EAST, running = true)
 
     HeadlessWorld.cycle()
-    assertEquals(TWO_EAST, tileOf(actor))
+    assertEquals(ONE_EAST, tileOf(actor))
+
+    HeadlessWorld.cycle()
+    assertEquals(THREE_EAST, tileOf(actor))
     assertFalse(actor.hasComponent<Running>())
   }
 

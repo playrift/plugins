@@ -41,6 +41,7 @@ class DirectWalkStartTest {
     private const val NORTH_EAST = 0.125
 
     private const val SETTLE_LIMIT = 60
+    private const val HELD_CYCLES = 3
     private const val WALK_END_CYCLES = 2
     private const val STAND_IN_MODAL = "OpenModal"
     private const val STAND_IN_INTERACTION = "Interact"
@@ -186,5 +187,36 @@ class DirectWalkStartTest {
     intentOf(actor).push(EAST)
     HeadlessWorld.cycle(2)
     assertEquals(SPAWN, tileOf(actor))
+  }
+
+  @Test
+  fun `a stick start the queue refuses is marked refused once, for its sequence`() {
+    val actor = walker()
+    val locked = createAction(name = STAND_IN_LOCK, priority = ActionPriority.Normal) {
+      lock(LockLevel.Locked)
+      waitUntil { false }
+    }
+    queueOf(actor).offer(locked)
+    HeadlessWorld.cycle()
+    assertTrue(locked.started)
+
+    val intent = intentOf(actor)
+    intent.push(EAST)
+    val refused = intent.sequence
+    HeadlessWorld.cycle(HELD_CYCLES)
+
+    assertEquals(1, intent.timesMarkedRefused)
+    assertEquals(refused, intent.refusedSequence)
+  }
+
+  @Test
+  fun `a stick start the queue admits is never marked refused`() {
+    val actor = walker()
+    val intent = intentOf(actor)
+    intent.push(EAST)
+    HeadlessWorld.cycle(HELD_CYCLES)
+
+    assertEquals(0, intent.timesMarkedRefused)
+    assertNull(intent.refusedSequence)
   }
 }

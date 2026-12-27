@@ -1,0 +1,10 @@
+id      = rift.movement.direct.test
+name    = Direct movement test scenery
+author  = Rift
+description = What rift.movement.direct's tests put in its way: the fixture's NPC man and its castle wall, by their imports.
+version = 1.0.0
+engine  = "^1.4.0"
+entry   = co.playrift.movement.direct.DirectMovementTestPackage
+
+import = npc man
+import = worldobject castlewall
