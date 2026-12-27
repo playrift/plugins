@@ -1,4 +1,4 @@
-import { CS2, createRef, resumePauseButton, useState } from 'ts2';
+import { Actions, createRef, resumePauseButton, useState } from 'ts2';
 
 import { clientClock, textWidth } from '../lib/lib.engine';
 import { dialogueMayAdvance } from '../lib/lib.dialogue';
@@ -88,8 +88,6 @@ export function ChatMenuTitle(): Component {
   );
 }
 
-const NO_CHAR = -1;
-
 const row1 = createRef('chatmenu_option1');
 const row2 = createRef('chatmenu_option2');
 const row3 = createRef('chatmenu_option3');
@@ -137,7 +135,10 @@ export function ChatMenuRows(): Component {
           }
           setArmedAt(clientClock() + ADVANCE_DEBOUNCE);
         }}
-        onKey={(event) => {
+        onAction={(event) => {
+          if (event.action !== Actions.dialogue_option_1) {
+            return;
+          }
           const [armedAt, setArmedAt] = useState(menuArmedAt1);
           if (clientClock() < armedAt) {
             return;
@@ -145,17 +146,12 @@ export function ChatMenuRows(): Component {
           if (dialogueMayAdvance(DialogueGate.NO_TOPLEVEL, DialogueGate.CHATBOX) === false) {
             return;
           }
-          if (event.keyChar === NO_CHAR) {
-            return;
-          }
-          if (CS2.string_indexof_char('1', event.keyChar) === -1) {
-            return;
-          }
           const [live] = useState(menuOptions);
           if (optionAt(live, 1).length > 0) {
             resumePauseButton(row1);
             setWaiting(1);
             setHover1(0);
+            event.handled();
           }
           setArmedAt(clientClock() + ADVANCE_DEBOUNCE);
         }}
@@ -186,7 +182,10 @@ export function ChatMenuRows(): Component {
           }
           setArmedAt(clientClock() + ADVANCE_DEBOUNCE);
         }}
-        onKey={(event) => {
+        onAction={(event) => {
+          if (event.action !== Actions.dialogue_option_2) {
+            return;
+          }
           const [armedAt, setArmedAt] = useState(menuArmedAt2);
           if (clientClock() < armedAt) {
             return;
@@ -194,17 +193,12 @@ export function ChatMenuRows(): Component {
           if (dialogueMayAdvance(DialogueGate.NO_TOPLEVEL, DialogueGate.CHATBOX) === false) {
             return;
           }
-          if (event.keyChar === NO_CHAR) {
-            return;
-          }
-          if (CS2.string_indexof_char('2', event.keyChar) === -1) {
-            return;
-          }
           const [live] = useState(menuOptions);
           if (optionAt(live, 2).length > 0) {
             resumePauseButton(row2);
             setWaiting(2);
             setHover2(0);
+            event.handled();
           }
           setArmedAt(clientClock() + ADVANCE_DEBOUNCE);
         }}
@@ -235,7 +229,10 @@ export function ChatMenuRows(): Component {
           }
           setArmedAt(clientClock() + ADVANCE_DEBOUNCE);
         }}
-        onKey={(event) => {
+        onAction={(event) => {
+          if (event.action !== Actions.dialogue_option_3) {
+            return;
+          }
           const [armedAt, setArmedAt] = useState(menuArmedAt3);
           if (clientClock() < armedAt) {
             return;
@@ -243,17 +240,12 @@ export function ChatMenuRows(): Component {
           if (dialogueMayAdvance(DialogueGate.NO_TOPLEVEL, DialogueGate.CHATBOX) === false) {
             return;
           }
-          if (event.keyChar === NO_CHAR) {
-            return;
-          }
-          if (CS2.string_indexof_char('3', event.keyChar) === -1) {
-            return;
-          }
           const [live] = useState(menuOptions);
           if (optionAt(live, 3).length > 0) {
             resumePauseButton(row3);
             setWaiting(3);
             setHover3(0);
+            event.handled();
           }
           setArmedAt(clientClock() + ADVANCE_DEBOUNCE);
         }}
@@ -284,7 +276,10 @@ export function ChatMenuRows(): Component {
           }
           setArmedAt(clientClock() + ADVANCE_DEBOUNCE);
         }}
-        onKey={(event) => {
+        onAction={(event) => {
+          if (event.action !== Actions.dialogue_option_4) {
+            return;
+          }
           const [armedAt, setArmedAt] = useState(menuArmedAt4);
           if (clientClock() < armedAt) {
             return;
@@ -292,17 +287,12 @@ export function ChatMenuRows(): Component {
           if (dialogueMayAdvance(DialogueGate.NO_TOPLEVEL, DialogueGate.CHATBOX) === false) {
             return;
           }
-          if (event.keyChar === NO_CHAR) {
-            return;
-          }
-          if (CS2.string_indexof_char('4', event.keyChar) === -1) {
-            return;
-          }
           const [live] = useState(menuOptions);
           if (optionAt(live, 4).length > 0) {
             resumePauseButton(row4);
             setWaiting(4);
             setHover4(0);
+            event.handled();
           }
           setArmedAt(clientClock() + ADVANCE_DEBOUNCE);
         }}
@@ -333,7 +323,10 @@ export function ChatMenuRows(): Component {
           }
           setArmedAt(clientClock() + ADVANCE_DEBOUNCE);
         }}
-        onKey={(event) => {
+        onAction={(event) => {
+          if (event.action !== Actions.dialogue_option_5) {
+            return;
+          }
           const [armedAt, setArmedAt] = useState(menuArmedAt5);
           if (clientClock() < armedAt) {
             return;
@@ -341,17 +334,12 @@ export function ChatMenuRows(): Component {
           if (dialogueMayAdvance(DialogueGate.NO_TOPLEVEL, DialogueGate.CHATBOX) === false) {
             return;
           }
-          if (event.keyChar === NO_CHAR) {
-            return;
-          }
-          if (CS2.string_indexof_char('5', event.keyChar) === -1) {
-            return;
-          }
           const [live] = useState(menuOptions);
           if (optionAt(live, 5).length > 0) {
             resumePauseButton(row5);
             setWaiting(5);
             setHover5(0);
+            event.handled();
           }
           setArmedAt(clientClock() + ADVANCE_DEBOUNCE);
         }}

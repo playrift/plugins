@@ -1,4 +1,5 @@
 import { createRef } from 'ts2';
+import { StoneChild, StonePlace } from '../toplevel/toplevel.constants';
 
 export const controlRef = createRef('toplevel_classic');
 export const overlayAtmosphereRef = createRef('toplevel_classic_overlay_atmosphere');
@@ -13,6 +14,8 @@ export const xpDropsRef = createRef('toplevel_classic_xp_drops');
 export const zeahRef = createRef('toplevel_classic_zeah');
 export const helperDodgerRef = createRef('toplevel_classic_helper_dodger');
 export const helperContentRef = createRef('toplevel_classic_helper_content');
+export const padHintDodgerRef = createRef('toplevel_classic_pad_hint_dodger');
+export const padHintAreaRef = createRef('toplevel_classic_pad_hint_area');
 export const notificationsRef = createRef('toplevel_classic_notifications');
 export const mainmodalBackgroundsRef = createRef('toplevel_classic_mainmodal_backgrounds');
 export const hudContainerFrontRef = createRef('toplevel_classic_hud_container_front');
@@ -35,8 +38,10 @@ export const stone10Ref = createRef('toplevel_classic_stone10');
 export const icon10Ref = createRef('toplevel_classic_icon10');
 export const sideStaticBackgroundRef = createRef('toplevel_classic_side_static_background');
 export const sideStaticRef = createRef('toplevel_classic_side_static');
+export const sideStaticStonesRef = createRef('toplevel_classic_side_static_stones');
 export const sideMovableBackgroundRef = createRef('toplevel_classic_side_movable_background');
 export const sideMovableRef = createRef('toplevel_classic_side_movable');
+export const sideMovableStonesRef = createRef('toplevel_classic_side_movable_stones');
 export const gameframeRef = createRef('toplevel_classic_gameframe');
 export const popoutRef = createRef('toplevel_classic_popout');
 export const ehcListenerRef = createRef('toplevel_classic_ehc_listener');
@@ -85,6 +90,23 @@ export const SideSlots = listOf<ComponentId>([
   side11Ref,
   side12Ref,
   side13Ref,
+]);
+
+export const StonePlaces = listOf<StonePlace>([
+  { row: sideMovableStonesRef, child: 0 },
+  { row: sideMovableStonesRef, child: 1 },
+  { row: sideMovableStonesRef, child: 2 },
+  { row: sideMovableStonesRef, child: 3 },
+  { row: sideMovableStonesRef, child: 4 },
+  { row: sideMovableStonesRef, child: 5 },
+  { row: sideMovableStonesRef, child: 6 },
+  { row: sideStaticStonesRef, child: 0 },
+  { row: sideStaticStonesRef, child: 1 },
+  { row: sideStaticStonesRef, child: 2 },
+  { row: stone10Ref, child: StoneChild.ITSELF },
+  { row: sideStaticStonesRef, child: 3 },
+  { row: sideStaticStonesRef, child: 4 },
+  { row: sideStaticStonesRef, child: 5 },
 ]);
 
 export const ClassicStone = {

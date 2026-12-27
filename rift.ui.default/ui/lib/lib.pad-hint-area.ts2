@@ -1,0 +1,32 @@
+import { Anchor, OverlayDodge, overlayInit } from './lib.overlay';
+
+export const PadHintArea = {
+  LEFT: 8,
+  TOP: 25,
+  PHONE_MARGIN: 4,
+  PHONE_BOTTOM: 0,
+};
+
+const Diamond = {
+  PER_CANVAS_HEIGHT: 8,
+  TWENTIETHS: 20,
+  WIDTH_IN_TWENTIETHS: 52,
+  HEIGHT_IN_TWENTIETHS: 23,
+};
+
+export function padHintAreaWidth(canvasHeight: Int): Int {
+  return twentiethsOfADiamond(canvasHeight, Diamond.WIDTH_IN_TWENTIETHS);
+}
+
+export function padHintAreaHeight(canvasHeight: Int): Int {
+  return twentiethsOfADiamond(canvasHeight, Diamond.HEIGHT_IN_TWENTIETHS);
+}
+
+export function padHintDodgerInit(dodger: ComponentId, area: ComponentId): void {
+  overlayInit(dodger, area, OverlayDodge.HELPER_CONTENT, Anchor.LEFT, Anchor.TOP, 0);
+}
+
+function twentiethsOfADiamond(canvasHeight: Int, twentieths: Int): Int {
+  const divisor: Int = Diamond.PER_CANVAS_HEIGHT * Diamond.TWENTIETHS;
+  return (canvasHeight * twentieths + divisor / 2) / divisor;
+}

@@ -1,16 +1,43 @@
 import { Chat, Game } from '../lib/game/server-states';
-import { CS2, useServerState, useState } from 'ts2';
+import { Actions, CS2, useServerState, useState } from 'ts2';
 
 import { chatTabfeedbackspam, chatView, chatinput, lastPmReceivedSender } from '../lib/game/varcs';
 import { chatMessage, clientClock } from '../lib/lib.engine';
 import { dialogueMayAdvance } from '../lib/lib.dialogue';
 import { InputKey, InputMode, addToInputString } from '../lib/lib.input';
+import { ChatLine, chatLineIsOpen, closeChatLine, openChatLine, pressEnterToChat } from './chat-line';
 import { chatSend } from './chat-send';
 import { ChatTab } from './chatbox.data';
-import { chatboxAreaRef, chatdisplayRef } from './chatbox.constants';
+import { chatboxAreaRef, chatdisplayRef, inputLineRef } from './chatbox.constants';
 import { redrawChatInput } from './chatbox-chrome';
 import { chatoutAdd, chatoutScrollDown, chatoutScrollUp } from './chatout';
 import { keyboardHide, meslayerMode6 } from './meslayer';
+
+export function chatDefaultOnAction(action: Int): Boolean {
+  if (action !== Actions.chat_open) {
+    return false;
+  }
+  if (CS2.if_hide_get(chatdisplayRef) || CS2.if_hide_get(chatboxAreaRef)) {
+    return false;
+  }
+  if (
+    !useServerState(Chat.has_display_name) ||
+    dialogueMayAdvance(ChatboxGate.NO_TOP, ChatboxGate.CHATBOX) === false
+  ) {
+    return false;
+  }
+
+  if (!pressEnterToChat()) {
+    CS2.native_if_pad_focus(inputLineRef);
+    return true;
+  }
+  if (chatLineIsOpen()) {
+    return false;
+  }
+
+  openChatLine();
+  return true;
+}
 
 export function chatDefaultOnKey(key: Int, keyChar: Char): void {
   if (CS2.if_hide_get(chatdisplayRef) || CS2.if_hide_get(chatboxAreaRef)) {
@@ -26,6 +53,22 @@ export function chatDefaultOnKey(key: Int, keyChar: Char): void {
   const [typed, setTyped] = useState(chatinput);
   let line: String = typed;
   let length: Int = CS2.string_length(line);
+
+  if (pressEnterToChat()) {
+    if (!chatLineIsOpen()) {
+      if (key === InputKey.ENTER) {
+        openChatLine();
+        return;
+      }
+      if (CS2.string_indexof_char(ChatLine.OPENING_CHARACTERS, keyChar) === -1) {
+        return;
+      }
+      openChatLine();
+    } else if (key === InputKey.BACKSPACE && length === 0) {
+      closeChatLine();
+      return;
+    }
+  }
 
   let staff: Int = 0;
   if (CS2.staffmodlevel() > 0) {
@@ -190,6 +233,9 @@ export function chatDefaultOnKey(key: Int, keyChar: Char): void {
       }
       chatoutAdd(line);
       setTyped('');
+    }
+    if (pressEnterToChat()) {
+      closeChatLine();
     }
   } else if (key === ChatKey.PAGE_UP) {
     if (staff === 1) {

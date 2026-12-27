@@ -1,50 +1,23 @@
 import { Game } from '../lib/game/server-states';
-import { CS2, useServerState, useState } from 'ts2';
-import { keybindPanel } from '../toplevel_resizable/toplevel-resizable.keys';
-import { chatmodalRef } from '../chatbox/chatbox.constants';
-import { Panel } from '../toplevel/toplevel.constants';
-import { deselectsOpenTab, switchSidePanel } from '../toplevel/toplevel.helpers';
-import { meslayermode, toplevelPanel } from '../lib/game/varcs';
+import { Actions, CS2, useServerState, useState } from 'ts2';
+import { inventoryRef } from '../inventory/inventory.ui';
+import { Panel, TabStep } from '../toplevel/toplevel.constants';
+import {
+  cancelTyping,
+  closeDialog,
+  deselectsOpenTab,
+  focusStoneOf,
+  sidePanelAfter,
+  switchSidePanel,
+  tabActionPanel,
+} from '../toplevel/toplevel.helpers';
+import { toplevelPanel } from '../lib/game/varcs';
 import { ToplevelComponents } from '../lib/lib.constants';
-import { dialogueMayAdvance } from '../lib/lib.dialogue';
-import { SideSlots, controlRef, floaterRef, mainmodalRef, sidemodalRef } from './toplevel-classic.constants';
+import { SideSlots, StonePlaces, controlRef, floaterRef, mainmodalRef, padHintAreaRef, sidemodalRef } from './toplevel-classic.constants';
 import { classicToplevelInit } from './toplevel-classic.helpers';
 import { rendererNoticeBuild } from '../lib/enhanced/renderer-notice.component';
 
-export function classicKeypress(key: Int): void {
-  if (dialogueMayAdvance(-1, -1) === false) {
-    return;
-  }
-  if (key === Keys.ESCAPE) {
-    const [mode] = useState(meslayermode);
-    if (mode === 14 || mode === 17 || mode === 18 || mode === 11) {
-      return;
-    }
-    if (useServerState(Game.keybinding_esc_to_close) === 1) {
-      if (CS2.if_sub_has(floaterRef)) {
-        return;
-      }
-      if (classicMountOpen(Panel.INVENTORY) && CS2.if_sub_has(mainmodalRef)) {
-        CS2.if_close();
-        return;
-      }
-      if (classicMountOpen(Panel.INVENTORY) && CS2.if_sub_has(sidemodalRef)) {
-        CS2.if_close();
-        return;
-      } else if (CS2.if_sub_has(chatmodalRef)) {
-        CS2.if_close();
-        return;
-      }
-    }
-  }
-  const panel: Int = keybindPanel(key);
-  if (panel === -1 || panel === useServerState(Game.flashside) - 1) {
-    return;
-  }
-  if (classicMountOpen(panel)) {
-    classicTabHotkey(panel);
-  }
-}
+const WINDOW_KEYS_ON = 1;
 
 function classicTabHotkey(panel: Int): void {
   let target: Int = panel;
@@ -67,12 +40,72 @@ function classicMountOpen(panel: Int): Boolean {
   return false;
 }
 
-enum Keys {
-  ESCAPE = 13,
+export function classicAction(action: Int): Boolean {
+  switch (action) {
+    case Actions.ui_cancel:
+      return cancelTyping();
+    case Actions.ui_close_dialog:
+      return closeDialog(floaterRef, mainmodalRef, sidemodalRef, classicMountOpen(Panel.INVENTORY));
+    case Actions.ui_tab_next:
+      return classicTabStep(TabStep.NEXT);
+    case Actions.ui_tab_previous:
+      return classicTabStep(TabStep.PREVIOUS);
+    case Actions.game_menu:
+      return classicGameMenu();
+    case Actions.inventory:
+      return classicInventory();
+    default:
+      return classicTab(action);
+  }
+}
+
+function classicTab(action: Int): Boolean {
+  const panel: Int = tabActionPanel(action);
+  if (panel === Panel.NONE) {
+    return false;
+  }
+  if (!classicMountOpen(panel)) {
+    return false;
+  }
+
+  classicTabHotkey(panel);
+  return true;
+}
+
+function classicTabStep(step: Int): Boolean {
+  const panel: Int = sidePanelAfter(step);
+  if (panel === Panel.NONE) {
+    return false;
+  }
+
+  switchSidePanel(panel, 0, true);
+  return true;
+}
+
+function classicGameMenu(): Boolean {
+  const [panel] = useState(toplevelPanel);
+  return focusStoneOf(panel, StonePlaces);
+}
+
+function classicInventory(): Boolean {
+  if (!classicMountOpen(Panel.INVENTORY)) {
+    return false;
+  }
+
+  switchSidePanel(Panel.INVENTORY, 0, true);
+  CS2.native_if_pad_focus(inventoryRef);
+  return true;
 }
 
 export function classicToplevelLoad(): void {
   classicToplevelInit();
-  controlRef.onKey = (event) => classicKeypress(event.keyCode);
+  CS2.native_if_pad_hint_area(padHintAreaRef);
+  CS2.input_window_keys_set(WINDOW_KEYS_ON);
+  controlRef.onAction = (event) => {
+    const handled: Boolean = classicAction(event.action);
+    if (handled) {
+      event.handled();
+    }
+  };
   rendererNoticeBuild();
 }

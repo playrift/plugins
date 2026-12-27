@@ -1,3 +1,5 @@
+import { Actions } from 'ts2';
+
 export enum Panel {
   NONE = -1,
   COMBAT = 0,
@@ -15,6 +17,40 @@ export enum Panel {
   EMOTES = 12,
   MUSIC = 13,
   COUNT = 14,
+}
+
+export const TabActions = mapOf<Int, Int>([
+  [Actions.tab_combat, Panel.COMBAT],
+  [Actions.tab_skills, Panel.SKILLS],
+  [Actions.tab_quests, Panel.JOURNAL],
+  [Actions.tab_worn, Panel.EQUIPMENT],
+  [Actions.tab_prayer, Panel.PRAYER],
+  [Actions.tab_magic, Panel.MAGIC],
+  [Actions.tab_clan, Panel.CHANNELS],
+  [Actions.tab_account, Panel.ACCOUNT],
+  [Actions.tab_friends, Panel.FRIENDS],
+  [Actions.tab_logout, Panel.LOGOUT],
+  [Actions.tab_settings, Panel.SETTINGS],
+  [Actions.tab_emotes, Panel.EMOTES],
+  [Actions.tab_music, Panel.MUSIC],
+]);
+
+export enum TabStep {
+  NEXT = 1,
+  PREVIOUS = -1,
+}
+
+export enum StoneChild {
+  ITSELF = -1,
+}
+
+export enum NoStone {
+  ROW = -1,
+}
+
+export interface StonePlace {
+  readonly row: ComponentId;
+  readonly child: Int;
 }
 
 export const Stone = {

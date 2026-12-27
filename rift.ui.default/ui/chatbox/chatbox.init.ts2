@@ -44,6 +44,7 @@ import { chatboxRef, chatmodalRef, chatoverlayRef, extraTabSlotRef, line0Ref } f
 import { toplevelComponents } from '../lib/lib.helpers';
 import { CHAT_VIEW_COLLAPSED, ChatTab } from './chatbox.data';
 import { chatDefaultSetOnKey } from './meslayer';
+import { chatLineInit } from './chat-line';
 
 export function chatboxInit(): void {
   const [, setInitTime] = useState(chatInittime);
@@ -63,6 +64,7 @@ export function chatboxInit(): void {
   const [, setInput] = useState(chatinput);
   setInput('');
   setHighlight(-1);
+  chatLineInit();
 
   if (!((view >= ChatTab.ALL && view <= ChatTab.TRADE) || view === CHAT_VIEW_COLLAPSED)) {
     setView(ChatTab.ALL);

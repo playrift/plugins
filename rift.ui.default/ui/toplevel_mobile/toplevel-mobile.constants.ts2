@@ -1,4 +1,5 @@
 import { createRef } from 'ts2';
+import { NoStone, StoneChild, StonePlace } from '../toplevel/toplevel.constants';
 
 export const controlRef = createRef('toplevel_mobile');
 export const viewportRef = createRef('toplevel_mobile_viewport');
@@ -12,6 +13,7 @@ export const hudContainerBackRef = createRef('toplevel_mobile_hud_container_back
 export const helperRef = createRef('toplevel_mobile_helper');
 export const helperDodgerRef = createRef('toplevel_mobile_helper_dodger');
 export const helperContentRef = createRef('toplevel_mobile_helper_content');
+export const padHintAreaRef = createRef('toplevel_mobile_pad_hint_area');
 export const buffBarRef = createRef('toplevel_mobile_buff_bar');
 export const statBoostsHudRef = createRef('toplevel_mobile_stat_boosts_hud');
 export const overlayHudRef = createRef('toplevel_mobile_overlay_hud');
@@ -42,6 +44,7 @@ export const batteryRef = createRef('toplevel_mobile_battery');
 export const hotkeysRef = createRef('toplevel_mobile_hotkeys');
 export const sideLeftChatRef = createRef('toplevel_mobile_side_left_chat');
 export const logoutContainerRef = createRef('toplevel_mobile_logout_container');
+export const logoutStonesRef = createRef('toplevel_mobile_logout_stones');
 export const stone10BackgroundRef = createRef('toplevel_mobile_stone10_background');
 export const chatToggleRef = createRef('toplevel_mobile_chat_toggle');
 export const chatFilterToggleRef = createRef('toplevel_mobile_chat_filter_toggle');
@@ -52,10 +55,12 @@ export const sideRightTabsBackgroundRef = createRef('toplevel_mobile_side_right_
 export const tabsGroupRightRef = createRef('toplevel_mobile_tabs_group_right');
 export const sideLeftBackgroundRef = createRef('toplevel_mobile_side_left_background');
 export const tabsRightRef = createRef('toplevel_mobile_tabs_right');
+export const tabsRightStonesRef = createRef('toplevel_mobile_tabs_right_stones');
 export const tabsBlockingRef = createRef('toplevel_mobile_tabs_blocking');
 export const tabsGroupLeftRef = createRef('toplevel_mobile_tabs_group_left');
 export const sideRightBackgroundRef = createRef('toplevel_mobile_side_right_background');
 export const tabsLeftRef = createRef('toplevel_mobile_tabs_left');
+export const tabsLeftStonesRef = createRef('toplevel_mobile_tabs_left_stones');
 export const sideContainerRef = createRef('toplevel_mobile_side_container');
 export const sideContainerWarningRef = createRef('toplevel_mobile_side_container_warning');
 export const sideBackgroundRef = createRef('toplevel_mobile_side_background');
@@ -99,6 +104,23 @@ export const SideSlots = listOf<ComponentId>([
   side11Ref,
   side12Ref,
   side13Ref,
+]);
+
+export const StonePlaces = listOf<StonePlace>([
+  { row: tabsLeftStonesRef, child: 4 },
+  { row: tabsRightStonesRef, child: 0 },
+  { row: tabsLeftStonesRef, child: 5 },
+  { row: tabsLeftStonesRef, child: 0 },
+  { row: tabsLeftStonesRef, child: 1 },
+  { row: tabsLeftStonesRef, child: 2 },
+  { row: tabsLeftStonesRef, child: 3 },
+  { row: tabsRightStonesRef, child: 3 },
+  { row: NoStone.ROW, child: StoneChild.ITSELF },
+  { row: tabsRightStonesRef, child: 4 },
+  { row: logoutStonesRef, child: 0 },
+  { row: tabsRightStonesRef, child: 5 },
+  { row: tabsRightStonesRef, child: 1 },
+  { row: tabsRightStonesRef, child: 2 },
 ]);
 
 export enum Panel {

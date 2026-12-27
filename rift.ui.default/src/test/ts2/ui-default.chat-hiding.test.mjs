@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'smol-toml';
-import { Runtime } from '@playrift/ts2-web-runtime';
 import { loadTs2Build } from '@playrift/ts2-test-kit';
 
 const BUILD = 'build/ts2-api';
@@ -34,20 +33,9 @@ const SIDE_PANEL_PAD = 3;
 const THE_USERS_IPHONE = { width: 1044, height: 482, left: 74, right: 74 };
 const A_NARROW_PHONE = { width: 800, height: 400, left: 0, right: 0 };
 
-let runtime;
-const openSub = Runtime.prototype.openSub;
-Runtime.prototype.openSub = function openSubKeepingTheRuntime(...args) {
-  runtime = this;
-  return openSub.apply(this, args);
-};
-
 const plain = (text) => text.replace(/<[^>]*>/g, '');
 
 const shownLines = (ui) => ui.texts(CHATBOX).map(plain);
-
-function slotOf(frame, slot) {
-  return idOf(frame, `${frame}_${slot}`);
-}
 
 function idOf(iface, ref) {
   const definition = JSON.parse(readFileSync(join(BUILD, 'interfaces.json'), 'utf8')).find((each) => each.name === iface);
@@ -118,7 +106,7 @@ function openTheFloatingPanelSignallingHighPriority(ui, frame) {
 }
 
 function close(ui, frame, slot) {
-  assert.ok(runtime.closeSub(slotOf(frame, slot)), `${frame}'s ${slot} held something to close`);
+  assert.ok(ui.close(frame, `${frame}_${slot}`), `${frame}'s ${slot} held something to close`);
   ui.cycles(5);
 }
 

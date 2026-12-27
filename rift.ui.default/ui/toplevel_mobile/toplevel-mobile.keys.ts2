@@ -1,49 +1,25 @@
 import { Game } from '../lib/game/server-states';
-import { CS2, useServerState, useState } from 'ts2';
-import { keybindPanel } from '../toplevel_resizable/toplevel-resizable.keys';
-import { chatmodalRef } from '../chatbox/chatbox.constants';
-import { meslayermode, toplevelPanel } from '../lib/game/varcs';
-import { dialogueMayAdvance } from '../lib/lib.dialogue';
-import { Panel, SideSlots, controlRef, floaterRef, mainmodalRef, sidemodalRef } from './toplevel-mobile.constants';
+import { Actions, CS2, useServerState, useState } from 'ts2';
+import { inventoryRef } from '../inventory/inventory.ui';
+import { TabStep } from '../toplevel/toplevel.constants';
+import { cancelTyping, closeDialog, focusStoneOf, sidePanelAfter, tabActionPanel } from '../toplevel/toplevel.helpers';
+import { toplevelPanel } from '../lib/game/varcs';
+import {
+  Panel,
+  SideSlots,
+  StonePlaces,
+  controlRef,
+  floaterRef,
+  mainmodalRef,
+  padHintAreaRef,
+  sidemodalRef,
+} from './toplevel-mobile.constants';
 import { DESELECTS_OPEN_TAB } from './toplevel-mobile.data';
 import { switchSidePanel, toplevelMobileInit } from './toplevel-mobile.helpers';
 import { rendererNoticeBuild } from '../lib/enhanced/renderer-notice.component';
 import { hideSidebarOnLoad } from './toplevel-mobile.sidebar';
 
-export function mobileKeypress(key: Int): void {
-  if (dialogueMayAdvance(-1, -1) === false) {
-    return;
-  }
-  if (key === Keys.ESCAPE) {
-    const [mode] = useState(meslayermode);
-    if (mode === 14 || mode === 17 || mode === 18 || mode === 11) {
-      return;
-    }
-    if (useServerState(Game.keybinding_esc_to_close) === 1) {
-      if (CS2.if_sub_has(floaterRef)) {
-        return;
-      }
-      if (mobileMountOpen(Panel.INVENTORY) && CS2.if_sub_has(mainmodalRef)) {
-        CS2.if_close();
-        return;
-      }
-      if (mobileMountOpen(Panel.INVENTORY) && CS2.if_sub_has(sidemodalRef)) {
-        CS2.if_close();
-        return;
-      } else if (CS2.if_sub_has(chatmodalRef)) {
-        CS2.if_close();
-        return;
-      }
-    }
-  }
-  const panel: Int = keybindPanel(key);
-  if (panel === -1 || panel === useServerState(Game.flashside) - 1) {
-    return;
-  }
-  if (mobileMountOpen(panel)) {
-    mobileTabHotkey(panel);
-  }
-}
+const WINDOW_KEYS_ON = 1;
 
 function mobileTabHotkey(panel: Int): void {
   let target: Int = panel;
@@ -62,13 +38,73 @@ function mobileMountOpen(panel: Int): Boolean {
   return false;
 }
 
-enum Keys {
-  ESCAPE = 13,
+export function mobileAction(action: Int): Boolean {
+  switch (action) {
+    case Actions.ui_cancel:
+      return cancelTyping();
+    case Actions.ui_close_dialog:
+      return closeDialog(floaterRef, mainmodalRef, sidemodalRef, mobileMountOpen(Panel.INVENTORY));
+    case Actions.ui_tab_next:
+      return mobileTabStep(TabStep.NEXT);
+    case Actions.ui_tab_previous:
+      return mobileTabStep(TabStep.PREVIOUS);
+    case Actions.game_menu:
+      return mobileGameMenu();
+    case Actions.inventory:
+      return mobileInventory();
+    default:
+      return mobileTab(action);
+  }
+}
+
+function mobileTab(action: Int): Boolean {
+  const panel: Int = tabActionPanel(action);
+  if (panel === Panel.NONE) {
+    return false;
+  }
+  if (!mobileMountOpen(panel)) {
+    return false;
+  }
+
+  mobileTabHotkey(panel);
+  return true;
+}
+
+function mobileTabStep(step: Int): Boolean {
+  const panel: Int = sidePanelAfter(step);
+  if (panel === Panel.NONE) {
+    return false;
+  }
+
+  switchSidePanel(panel, 0);
+  return true;
+}
+
+function mobileGameMenu(): Boolean {
+  const [panel] = useState(toplevelPanel);
+  return focusStoneOf(panel, StonePlaces);
+}
+
+function mobileInventory(): Boolean {
+  if (!mobileMountOpen(Panel.INVENTORY)) {
+    return false;
+  }
+
+  switchSidePanel(Panel.INVENTORY, 0);
+  CS2.native_if_pad_focus(inventoryRef);
+  return true;
 }
 
 export function toplevelMobileLoad(): void {
   toplevelMobileInit();
-  controlRef.onKey = (event) => mobileKeypress(event.keyCode);
+  CS2.native_if_pad_hint_area(padHintAreaRef);
+  CS2.input_window_keys_set(WINDOW_KEYS_ON);
+  controlRef.onAction = (event) => {
+    const handled: Boolean = mobileAction(event.action);
+    if (handled) {
+      event.handled();
+    }
+  };
   rendererNoticeBuild();
   hideSidebarOnLoad();
 }

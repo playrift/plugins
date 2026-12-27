@@ -34,6 +34,7 @@ import {
 import { clientClock, scaled } from '../lib/lib.engine';
 import { opsound, setNoClickThrough } from '../lib/lib.helpers';
 import { Anchor, clampDeadSides, HelperDodges, OverlayDodge, overlayInit } from '../lib/lib.overlay';
+import { PadHintArea, padHintAreaHeight, padHintAreaWidth } from '../lib/lib.pad-hint-area';
 import {
   ChatColumn,
   Compass,
@@ -84,6 +85,7 @@ import {
   orbsRef,
   overlayAtmosphereRef,
   overlayHudRef,
+  padHintAreaRef,
   pmContainerRef,
   popoutRef,
   pvpIconsRef,
@@ -121,6 +123,9 @@ import {
   tabsGroupLeftRef,
   tabsGroupRightRef,
   tabsLeftRef,
+  tabsLeftStonesRef,
+  tabsRightStonesRef,
+  logoutStonesRef,
   tabsRightRef,
   uiHighlightsRef,
   viewportRef,
@@ -263,6 +268,14 @@ export function ToplevelMobile(): Component {
               y={{ bottom: Frame.NOTIFICATIONS_BOTTOM }}
               w={Frame.NOTIFICATIONS_W}
               h={Frame.NOTIFICATIONS_H}
+            />
+            <layer
+              static
+              ref={padHintAreaRef}
+              x={PadHintArea.PHONE_MARGIN}
+              y={{ bottom: PadHintArea.PHONE_BOTTOM }}
+              w={0}
+              h={0}
             />
           </layer>
         </layer>
@@ -427,7 +440,7 @@ export function ToplevelMobile(): Component {
                 h={Frame.BUTTON_H}
                 sprite={GameSprites.tli_button01_rectangle_58x40_0}
               />
-              <LogoutButton />
+              <LogoutButton ref={logoutStonesRef} />
             </layer>
             <layer
               static
@@ -518,7 +531,7 @@ export function ToplevelMobile(): Component {
                 <StoneBackings />
               </layer>
               <layer static ref={tabsRightRef} x="center" y="center" w={Frame.GROUP_W} h="fill">
-                <RightTabs />
+                <RightTabs ref={tabsRightStonesRef} />
                 <SidebarToggleStone />
               </layer>
             </layer>
@@ -545,7 +558,7 @@ export function ToplevelMobile(): Component {
                 <StoneBackings />
               </layer>
               <layer static ref={tabsLeftRef} x="center" y="center" w={Frame.GROUP_W} h="fill">
-                <LeftTabs />
+                <LeftTabs ref={tabsLeftStonesRef} />
               </layer>
             </layer>
           </layer>
@@ -635,6 +648,9 @@ export function ToplevelMobile(): Component {
       </layer>
       <layer x={0} y={0} w="fill" h="fill">
         <ViewportLayout />
+      </layer>
+      <layer x={0} y={0} w="fill" h="fill">
+        <PadHintAreaLayout />
       </layer>
       <layer x={0} y={0} w="fill" h="fill">
         <SafeZoneLayout />
@@ -733,6 +749,48 @@ function cutsceneHides(
   }
   applyClientSettings();
   applySavedZoom();
+}
+
+function PadHintAreaLayout(): Component {
+  const universe = useUniverse();
+  useOnResize(universe);
+  useRerenderOn(Engine.SUB_CHANGE);
+  const cutscene: Int = useServerState(Game.cutscene_status);
+  const canvasHeight: Int = controlRef.height!;
+
+  let inCutscene: Boolean = false;
+  if (cutscene === 1) {
+    inCutscene = true;
+  }
+  let raised: Boolean = false;
+  if (CS2.if_sub_has(mainmodalRef) || CS2.if_sub_has(floaterRef)) {
+    raised = true;
+  }
+  onMounted(() => placePadHintArea(canvasHeight, raised, inCutscene));
+  onUpdated(() => placePadHintArea(canvasHeight, raised, inCutscene));
+  return <layer x={0} y={0} w={0} h={0} />;
+}
+
+function placePadHintArea(canvasHeight: Int, raised: Boolean, inCutscene: Boolean): void {
+  const width: Int = padHintAreaWidth(canvasHeight);
+  const height: Int = padHintAreaHeight(canvasHeight);
+  if (raised) {
+    padHintAreaRef.props = {
+      x: PadHintArea.PHONE_MARGIN,
+      y: PadHintArea.PHONE_MARGIN,
+      w: width,
+      h: height,
+      hide: inCutscene,
+    };
+    return;
+  }
+  padHintAreaRef.props = {
+    x: PadHintArea.PHONE_MARGIN,
+    y: { bottom: PadHintArea.PHONE_BOTTOM },
+    w: width,
+    h: height,
+    hide: inCutscene,
+  };
 }
 
 function ViewportLayout(): Component {

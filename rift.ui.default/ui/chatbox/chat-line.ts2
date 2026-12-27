@@ -1,0 +1,80 @@
+import { CS2, Input, useState } from 'ts2';
+
+import { chatinput } from '../lib/game/varcs';
+import { ToplevelComponents } from '../lib/lib.constants';
+import { toplevelComponents } from '../lib/lib.helpers';
+import { chatLineOpen } from './chatbox.state';
+
+export const ChatLine = {
+  CLOSED: 0,
+  OPEN: 1,
+  WASD_MOVEMENT_ON: 1,
+  OPENING_CHARACTERS: '/:',
+};
+
+export function pressEnterToChat(): Boolean {
+  const wasdMovement: Int = CS2.wasd_movement_get();
+  if (wasdMovement !== ChatLine.WASD_MOVEMENT_ON) {
+    return false;
+  }
+  return toplevelComponents() !== ToplevelComponents.MOBILE;
+}
+
+export function chatLineIsOpen(): Boolean {
+  const [open] = useState(chatLineOpen);
+  return open === ChatLine.OPEN;
+}
+
+export function chatLineInit(): void {
+  if (!pressEnterToChat()) {
+    return;
+  }
+  chatLineSet(ChatLine.CLOSED);
+}
+
+export function openChatLine(): void {
+  chatLineSet(ChatLine.OPEN);
+}
+
+export function closeChatLine(): void {
+  chatLineSet(ChatLine.CLOSED);
+}
+
+export function escapeChatLine(): void {
+  const [, setTyped] = useState(chatinput);
+  setTyped('');
+  closeChatLine();
+}
+
+export function chatLineTakesCancel(): Boolean {
+  if (!pressEnterToChat()) {
+    return false;
+  }
+  return chatLineIsOpen();
+}
+
+export function typingBoxOpened(kind: Int): void {
+  Input.typing(kind);
+}
+
+export function typingBoxClosed(): void {
+  if (!pressEnterToChat()) {
+    Input.typing(Input.Typing.none);
+    return;
+  }
+  const [open] = useState(chatLineOpen);
+  Input.typing(chatLineTyping(open));
+}
+
+function chatLineSet(state: Int): void {
+  const [, setOpen] = useState(chatLineOpen);
+  setOpen(state);
+  Input.typing(chatLineTyping(state));
+}
+
+function chatLineTyping(state: Int): Int {
+  if (state === ChatLine.OPEN) {
+    return Input.Typing.text;
+  }
+  return Input.Typing.none;
+}

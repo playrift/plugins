@@ -1,4 +1,5 @@
 import { createRef } from 'ts2';
+import { StonePlace } from '../toplevel/toplevel.constants';
 
 export const controlRef = createRef('toplevel_resizable');
 export const overlayAtmosphereRef = createRef('toplevel_resizable_overlay_atmosphere');
@@ -13,6 +14,8 @@ export const xpDropsRef = createRef('toplevel_resizable_xp_drops');
 export const zeahRef = createRef('toplevel_resizable_zeah');
 export const helperDodgerRef = createRef('toplevel_resizable_helper_dodger');
 export const helperContentRef = createRef('toplevel_resizable_helper_content');
+export const padHintDodgerRef = createRef('toplevel_resizable_pad_hint_dodger');
+export const padHintAreaRef = createRef('toplevel_resizable_pad_hint_area');
 export const notificationsRef = createRef('toplevel_resizable_notifications');
 export const mainmodalBackgroundsRef = createRef('toplevel_resizable_mainmodal_backgrounds');
 export const hudContainerFrontRef = createRef('toplevel_resizable_hud_container_front');
@@ -32,6 +35,8 @@ export const mouseoverRef = createRef('toplevel_resizable_mouseover');
 export const sideBackgroundRef = createRef('toplevel_resizable_side_background');
 export const sideBottomRef = createRef('toplevel_resizable_side_bottom');
 export const sideTopRef = createRef('toplevel_resizable_side_top');
+export const sideTopStonesRef = createRef('toplevel_resizable_side_top_stones');
+export const sideBottomStonesRef = createRef('toplevel_resizable_side_bottom_stones');
 export const sideContainerRef = createRef('toplevel_resizable_side_container');
 export const sidemodalRef = createRef('toplevel_resizable_sidemodal');
 export const sidePanelsRef = createRef('toplevel_resizable_side_panels');
@@ -74,6 +79,23 @@ export const SideSlots = listOf<ComponentId>([
   side11Ref,
   side12Ref,
   side13Ref,
+]);
+
+export const StonePlaces = listOf<StonePlace>([
+  { row: sideTopStonesRef, child: 0 },
+  { row: sideTopStonesRef, child: 1 },
+  { row: sideTopStonesRef, child: 2 },
+  { row: sideTopStonesRef, child: 3 },
+  { row: sideTopStonesRef, child: 4 },
+  { row: sideTopStonesRef, child: 5 },
+  { row: sideTopStonesRef, child: 6 },
+  { row: sideBottomStonesRef, child: 0 },
+  { row: sideBottomStonesRef, child: 1 },
+  { row: sideBottomStonesRef, child: 2 },
+  { row: sideBottomStonesRef, child: 3 },
+  { row: sideBottomStonesRef, child: 4 },
+  { row: sideBottomStonesRef, child: 5 },
+  { row: sideBottomStonesRef, child: 6 },
 ]);
 
 export const Frame = {

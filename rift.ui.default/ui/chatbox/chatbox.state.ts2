@@ -57,3 +57,5 @@ export const chatboxRebuild = sessionState(0);
 export const chatPaneTransparent = sessionState(0);
 
 export const chatAlertMarks = sessionState(0);
+
+export const chatLineOpen = sessionState(0);

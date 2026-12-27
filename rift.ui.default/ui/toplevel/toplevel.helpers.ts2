@@ -1,6 +1,11 @@
-import { CS2, useState } from 'ts2';
+import { Game } from '../lib/game/server-states';
+import { CS2, useServerState, useState } from 'ts2';
 
 import { cameraDoZoom, zoomPositionSlider } from '../oculus/oculus.camera';
+import { chatmodalRef } from '../chatbox/chatbox.constants';
+import { chatLineTakesCancel, escapeChatLine } from '../chatbox/chat-line';
+import { sidePanelOpen } from '../orbs/orbs.helpers';
+import { dialogueMayAdvance } from '../lib/lib.dialogue';
 import {
   cameraZoomBig,
   cameraZoomBigMax,
@@ -8,13 +13,14 @@ import {
   cameraZoomSmall,
   cameraZoomSmallMax,
   cameraZoomSmallMin,
+  meslayermode,
   mobileSidepanelOnLeft,
   toplevelMainmodalBgColour,
   toplevelMainmodalBgTrans,
   toplevelPanel,
 } from '../lib/game/varcs';
 import { ToplevelComponents } from '../lib/lib.constants';
-import { Panel } from './toplevel.constants';
+import { NoStone, Panel, StoneChild, StonePlace, TabActions } from './toplevel.constants';
 import { GameSprites } from '../game-assets';
 
 export function desktopToplevelInit(layout: Int, hasTabs: Boolean): void {
@@ -52,6 +58,117 @@ export function switchSidePanel(panel: Int, onLeft: Int, hasTabs: Boolean): void
     setPanel(Panel.NONE);
   }
   setOnLeft(onLeft);
+}
+
+export function chatLayerHoldsEscape(): Boolean {
+  const [mode] = useState(meslayermode);
+  if (mode === 14 || mode === 17 || mode === 18 || mode === 11) {
+    return true;
+  }
+  return false;
+}
+
+export function closeModal(mainmodal: ComponentId, sidemodal: ComponentId, inventoryOpen: Boolean): Boolean {
+  if (inventoryOpen && CS2.if_sub_has(mainmodal)) {
+    CS2.if_close();
+    return true;
+  }
+  if (inventoryOpen && CS2.if_sub_has(sidemodal)) {
+    CS2.if_close();
+    return true;
+  }
+  if (CS2.if_sub_has(chatmodalRef)) {
+    CS2.if_close();
+    return true;
+  }
+  return false;
+}
+
+export function cancelTyping(): Boolean {
+  if (dialogueMayAdvance(-1, -1) === false) {
+    return false;
+  }
+  if (chatLayerHoldsEscape()) {
+    return false;
+  }
+  if (!chatLineTakesCancel()) {
+    return false;
+  }
+
+  escapeChatLine();
+  return true;
+}
+
+export function closeDialog(floater: ComponentId, mainmodal: ComponentId, sidemodal: ComponentId, inventoryOpen: Boolean): Boolean {
+  if (dialogueMayAdvance(-1, -1) === false) {
+    return false;
+  }
+  if (chatLayerHoldsEscape() || chatLineTakesCancel()) {
+    return false;
+  }
+  if (CS2.if_sub_has(floater)) {
+    return false;
+  }
+
+  return closeModal(mainmodal, sidemodal, inventoryOpen);
+}
+
+export function tabActionPanel(action: Int): Int {
+  const panel: Int = TabActions.get(action) ?? Panel.NONE;
+  if (panel === Panel.NONE) {
+    return Panel.NONE;
+  }
+  if (panel === useServerState(Game.flashside) - 1) {
+    return Panel.NONE;
+  }
+  if (dialogueMayAdvance(-1, -1) === false) {
+    return Panel.NONE;
+  }
+  return panel;
+}
+
+export function sidePanelAfter(step: Int): Int {
+  const [current] = useState(toplevelPanel);
+  let start: Int = current;
+  if (current === Panel.NONE && step < 0) {
+    start = Panel.COUNT;
+  }
+
+  let distance: Int = 1;
+  while (distance <= Panel.COUNT) {
+    const panel: Int = (start + step * distance + Panel.COUNT * 2) % Panel.COUNT;
+    if (sidePanelOpen(panel)) {
+      return panel;
+    }
+    distance = distance + 1;
+  }
+  return Panel.NONE;
+}
+
+export function focusStoneOf(panel: Int, places: List<StonePlace>): Boolean {
+  const place: StonePlace | null = places.at(panel);
+  if (place === null) {
+    return false;
+  }
+
+  return focusStone(place.row, place.child);
+}
+
+export function focusStone(row: ComponentId, child: Int): Boolean {
+  if (row === NoStone.ROW) {
+    return false;
+  }
+  if (child === StoneChild.ITSELF) {
+    CS2.native_if_pad_focus(row);
+    return true;
+  }
+
+  const found: Boolean = CS2.cc_find(row, child);
+  if (!found) {
+    return false;
+  }
+  CS2.native_cc_pad_focus();
+  return true;
 }
 
 export function desktopFov(clamp: Int, layout: Int): void {

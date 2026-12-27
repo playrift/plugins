@@ -33,6 +33,7 @@ import { toplevelMainmodalBgColour, toplevelMainmodalBgTrans, toplevelPanel } fr
 import { MouseoverOps } from '../lib/enhanced/mouseover.component';
 import { ToplevelComponents } from '../lib/lib.constants';
 import { onMobile } from '../lib/lib.helpers';
+import { PadHintArea, padHintAreaHeight, padHintAreaWidth, padHintDodgerInit } from '../lib/lib.pad-hint-area';
 import {
   ChatDrop,
   Customise,
@@ -71,6 +72,8 @@ import {
   orbsRef,
   overlayAtmosphereRef,
   overlayHudRef,
+  padHintAreaRef,
+  padHintDodgerRef,
   pmContainerRef,
   popoutRef,
   pvpIconsRef,
@@ -97,6 +100,8 @@ import {
   sideStaticBackgroundRef,
   sideStaticLayerRef,
   sideStaticRef,
+  sideStaticStonesRef,
+  sideMovableStonesRef,
   sidecrmRef,
   sidemodalRef,
   statBoostsHudRef,
@@ -141,6 +146,17 @@ export function ToplevelClassic(): Component {
             <layer static ref={helperDodgerRef} x={0} y={0} w="fill" h="fill" onLoad={() => classicHelperInit()}>
               <layer static ref={helperContentRef} x={0} y={0} w={180} h={100} />
             </layer>
+          </layer>
+          <layer
+            static
+            ref={padHintDodgerRef}
+            x={0}
+            y={0}
+            w="fill"
+            h="fill"
+            onLoad={() => padHintDodgerInit(padHintDodgerRef, padHintAreaRef)}
+          >
+            <layer static ref={padHintAreaRef} x={PadHintArea.LEFT} y={PadHintArea.TOP} w={0} h={0} />
           </layer>
           <layer static ref={statBoostsHudRef} x={0} y={0} w="fill" h="fill" />
           <layer static ref={buffBarRef} x={0} y={0} w="fill" h="fill" />
@@ -246,7 +262,7 @@ export function ToplevelClassic(): Component {
             tiling
           />
           <layer static ref={sideStaticRef} x="right" y="center" w={198} h={ClassicStone.H}>
-            <StaticTabs />
+            <StaticTabs ref={sideStaticStonesRef} />
           </layer>
         </layer>
 
@@ -270,7 +286,7 @@ export function ToplevelClassic(): Component {
             tiling
           />
           <layer static ref={sideMovableRef} x="center" y="center" w={ClassicStone.ROW_W} h={ClassicStone.H}>
-            <MovableTabs />
+            <MovableTabs ref={sideMovableStonesRef} />
           </layer>
         </layer>
 
@@ -321,6 +337,9 @@ export function ToplevelClassic(): Component {
       </layer>
       <layer x={0} y={0} w="fill" h="fill">
         <ViewportLayout />
+      </layer>
+      <layer x={0} y={0} w="fill" h="fill">
+        <PadHintAreaLayout />
       </layer>
       <layer x={0} y={0} w="fill" h="fill">
         <SidePanelLayout />
@@ -466,6 +485,19 @@ function cutsceneHides(
   applyClientSettings();
   applySavedZoom();
   touchBuffBarDodgers();
+}
+
+function PadHintAreaLayout(): Component {
+  const universe = useUniverse();
+  useOnResize(universe);
+  const canvasHeight: Int = controlRef.height!;
+  onMounted(() => placePadHintArea(canvasHeight));
+  onUpdated(() => placePadHintArea(canvasHeight));
+  return <layer x={0} y={0} w={0} h={0} />;
+}
+
+function placePadHintArea(canvasHeight: Int): void {
+  padHintAreaRef.props = { w: padHintAreaWidth(canvasHeight), h: padHintAreaHeight(canvasHeight) };
 }
 
 function ViewportLayout(): Component {

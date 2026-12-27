@@ -1,5 +1,5 @@
 import { Chat, Game } from '../lib/game/server-states';
-import { CS2, useServerState, useState } from 'ts2';
+import { Actions, CS2, Input, useServerState, useState } from 'ts2';
 
 import {
   autochatPause,
@@ -52,7 +52,8 @@ import {
 } from './chatbox.constants';
 import { chatboxBackground, mobileChatboxResize, rebuildChatbox, redrawChatInput } from './chatbox-chrome';
 import { MESLAYER_MODE_MESBOX } from './meslayer.component';
-import { chatDefaultOnKey } from './chatdefault-onkey';
+import { chatDefaultOnAction, chatDefaultOnKey } from './chatdefault-onkey';
+import { typingBoxClosed, typingBoxOpened } from './chat-line';
 import {
   MESLAYER_ARM_CENTRED,
   MESLAYER_ARM_NONE,
@@ -109,9 +110,16 @@ export function meslayerKeyboardShow(): void {
 export function chatDefaultSetOnKey(on: Int): void {
   if (on === 1) {
     chatboxRef.onKey = (event) => chatDefaultOnKey(event.keyCode, event.keyChar);
+    chatboxRef.onAction = (event) => {
+      const acted: Boolean = chatDefaultOnAction(event.action);
+      if (acted) {
+        event.handled();
+      }
+    };
     return;
   }
   CS2.if_on_key_set(null, chatboxRef);
+  chatboxRef.onAction = null;
 }
 
 export function chatboxOpenInput(): void {
@@ -207,6 +215,9 @@ export function meslayerOpen(mode: Int): void {
   chatdisplayRef.hide = true;
   chatboxBackground();
   chatDefaultSetOnKey(0);
+  if (mode !== MESLAYER_MODE_MESBOX) {
+    typingBoxOpened(meslayerTyping(mode));
+  }
 }
 
 export function meslayerClose(clearInput: Boolean, refresh: Boolean, cancel: Boolean): void {
@@ -215,6 +226,7 @@ export function meslayerClose(clearInput: Boolean, refresh: Boolean, cancel: Boo
   chatboxBackground();
 
   const [mode, setMode] = useState(meslayermode);
+  const promptWasOpen: Boolean = mode > 0 && mode !== MESLAYER_MODE_MESBOX;
   const [, setTyped] = useState(meslayerinput);
   const [, setEcho] = useState(meslayerEchoText);
   const [, setOverflow] = useState(meslayerEchoOverflow);
@@ -243,6 +255,9 @@ export function meslayerClose(clearInput: Boolean, refresh: Boolean, cancel: Boo
   if (clearInput) {
     setTyped('');
   }
+  if (promptWasOpen) {
+    typingBoxClosed();
+  }
   setEcho('');
   setOverflow(0);
 
@@ -256,6 +271,7 @@ export function meslayerClose(clearInput: Boolean, refresh: Boolean, cancel: Boo
   mesLayerRef.onClick = null;
   mesText2Ref.onClick = null;
   mesText2Ref.onKey = null;
+  mesText2Ref.onAction = null;
   mesLayerRef.onTimer = null;
   CS2.cc_all_delete(mesLayerRef);
   CS2.cc_all_delete(mesButton1Ref);
@@ -294,15 +310,14 @@ export function meslayerCloseEntrypoint(mode: Int): void {
   }
 }
 
-export function meslayerKeyClose(mode: Int, keycode: Int): void {
-  if (keycode !== KEY_ESCAPE) {
-    return;
+export function meslayerAcceptClose(mode: Int, action: Int): Boolean {
+  if (action !== Actions.ui_accept) {
+    return false;
   }
   meslayerCloseEntrypoint(mode);
+  return true;
 }
 
-const KEY_ESCAPE = 83;
-const ESCAPE_KEY = 13;
 export const KEY_ENTER = 84;
 
 export function meslayerMode1(text: String): void {
@@ -324,7 +339,12 @@ export function meslayerMode1(text: String): void {
   } else {
     mesText2Ref.onClick = () => meslayerCloseEntrypoint(MESLAYER_MODE_MESBOX);
   }
-  mesText2Ref.onKey = (event) => meslayerKeyClose(MESLAYER_MODE_MESBOX, event.keyCode);
+  mesText2Ref.onAction = (event) => {
+    const accepted: Boolean = meslayerAcceptClose(MESLAYER_MODE_MESBOX, event.action);
+    if (accepted) {
+      event.handled();
+    }
+  };
 }
 
 const WHITE = 0xffffff;
@@ -493,6 +513,12 @@ const SEARCH_LIMIT = 10;
 
 export function meslayerBindKeys(): void {
   mesText2Ref.onKey = (event) => meslayerOnKey(event.keyCode, event.keyChar, '');
+  mesText2Ref.onAction = (event) => {
+    const cancelled: Boolean = meslayerCancel(event.action);
+    if (cancelled) {
+      event.handled();
+    }
+  };
 }
 
 function bindPromptKeys(): void {
@@ -821,10 +847,6 @@ export function meslayerOnKey(key: Int, keyChar: Char, prefix: String): void {
   if (mode === 6 || mode === 9) {
     setTyped(addToInputString(typed, TypingClass.MESSAGE, key, keyChar));
   } else if (mode === 11) {
-    if (key === ESCAPE_KEY) {
-      meslayerClose(true, true, true);
-      return;
-    }
     setTyped(addToInputString(typed, TypingClass.MESSAGE, key, keyChar));
   } else if (mode === 7 || mode === 16) {
     setTyped(addToInputString(typed, TypingClass.AMOUNT, key, keyChar));
@@ -834,22 +856,12 @@ export function meslayerOnKey(key: Int, keyChar: Char, prefix: String): void {
     setTyped(addToInputString(typed, TypingClass.FILTER, key, keyChar));
     meslayerMode12SetPrompt();
   } else if (mode === 18) {
-    if (key === ESCAPE_KEY) {
-      meslayerClose(true, true, true);
-      return;
-    }
     const added: String = addToInputString(typed, TypingClass.FILTER, key, keyChar);
     setTyped(findAndReplace(added, ' ', NBSP));
   } else if (mode === 13) {
     setTyped(addToInputString(typed, TypingClass.MESSAGE, key, keyChar));
     meslayerMode13SetPrompt();
   } else if (mode === 14 || mode === 17) {
-    if (key === ESCAPE_KEY) {
-      CS2.itemdialog_resume(-1);
-      playSound(GameSounds.interface_select1);
-      meslayerClose(true, true, true);
-      return;
-    }
     setTyped(addToInputString(typed, TypingClass.ITEM_SEARCH, key, keyChar));
   } else if (mode === 20 || mode === 21) {
     setTyped(addToInputString(typed, TypingClass.WORDS, key, keyChar));
@@ -861,6 +873,51 @@ export function meslayerOnKey(key: Int, keyChar: Char, prefix: String): void {
     setTyped(addToInputString(typed, TypingClass.NAME, key, keyChar));
   }
   meslayerEcho(prefix);
+}
+
+export function meslayerCancel(action: Int): Boolean {
+  if (action !== Actions.ui_cancel) {
+    return false;
+  }
+  if (dialogueMayAdvance(-1, CHATBOX_INTERFACE) === false) {
+    return false;
+  }
+
+  const [mode] = useState(meslayermode);
+  if (mode === 14 || mode === 17) {
+    CS2.itemdialog_resume(-1);
+    playSound(GameSounds.interface_select1);
+    meslayerClose(true, true, true);
+    return true;
+  }
+  if (mode === 11 || mode === 18) {
+    meslayerClose(true, true, true);
+    return true;
+  }
+  return false;
+}
+
+export function meslayerTyping(mode: Int): Int {
+  if (mode === 7 || mode === 16 || mode === 19) {
+    return Input.Typing.amount;
+  }
+  if (
+    mode === 6 ||
+    mode === 9 ||
+    mode === 11 ||
+    mode === 12 ||
+    mode === 13 ||
+    mode === 14 ||
+    mode === 17 ||
+    mode === 18 ||
+    mode === 20 ||
+    mode === 21 ||
+    mode === 27 ||
+    mode === 28
+  ) {
+    return Input.Typing.text;
+  }
+  return Input.Typing.name;
 }
 
 const CHATBOX_INTERFACE = 162;

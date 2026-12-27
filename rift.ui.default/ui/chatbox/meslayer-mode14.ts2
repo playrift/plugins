@@ -6,6 +6,7 @@ import { mesLayerRef, mesListRef, mesScrollAreaRef, mesScrollBarRef, mesText2Ref
 import {
   KEYBOARD_STRING,
   keyboardShow,
+  meslayerCancel,
   meslayerClose,
   meslayerEcho,
   meslayerOnDialogAbort,
@@ -42,6 +43,12 @@ export function meslayerMode14(prefix: String, tradeable: Boolean, filter: Enum)
   );
   meslayerEcho(prefix);
   mesText2Ref.onKey = (event) => meslayerOnKey(event.keyCode, event.keyChar, prefix);
+  mesText2Ref.onAction = (event) => {
+    const cancelled: Boolean = meslayerCancel(event.action);
+    if (cancelled) {
+      event.handled();
+    }
+  };
   meslayerMode14Update(tradeable, filter);
   mesLayerRef.onTimer = () => meslayerMode14UpdateEntrypoint(tradeable, filter);
   CS2.if_on_dialog_abort_set(() => meslayerOnDialogAbort(), mesText2Ref);

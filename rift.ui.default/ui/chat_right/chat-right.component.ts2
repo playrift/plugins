@@ -1,4 +1,4 @@
-import { CS2, createRef, useState } from 'ts2';
+import { Actions, CS2, createRef, useState } from 'ts2';
 
 import { clientClock } from '../lib/lib.engine';
 import { dialogueMayAdvance } from '../lib/lib.dialogue';
@@ -10,10 +10,6 @@ enum ChatColors {
   CONTINUE = 0x0000ff,
   CONTINUE_HOVER = 0xffffff,
   BODY = 0x000000,
-}
-
-enum AdvanceKey {
-  SPACE = 83,
 }
 
 const ADVANCE_DEBOUNCE = 20;
@@ -29,13 +25,14 @@ const head = createRef('chat_right_head');
 const speaker = createRef('chat_right_name');
 const body = createRef('chat_right_text');
 
-function advanceFeedback(line: ComponentId): void {
+function advanceFeedback(line: ComponentId): Boolean {
   if (CS2.if_text_get(line).length === 0) {
-    return;
+    return false;
   }
   CS2.if_resume_pausebutton(line);
   line.text = 'Please wait...';
   line.color = ChatColors.CONTINUE;
+  return true;
 }
 
 export function ChatRight(): Component {
@@ -86,17 +83,20 @@ export function ChatRightAdvance(): Component {
       <layer
         w="fill"
         h="fill"
-        onKey={(event) => {
+        onAction={(event) => {
+          if (event.action !== Actions.ui_accept) {
+            return;
+          }
           if (clientClock() < deadline) {
             return;
           }
           if (dialogueMayAdvance(DialogueGate.NO_TOPLEVEL, DialogueGate.CHATBOX) === false) {
             return;
           }
-          if (event.keyCode !== AdvanceKey.SPACE) {
-            return;
+          const continued: Boolean = advanceFeedback(continueLine);
+          if (continued) {
+            event.handled();
           }
-          advanceFeedback(continueLine);
           setDeadline(clientClock() + ADVANCE_DEBOUNCE);
         }}
         onClick={() => {
@@ -114,17 +114,20 @@ export function ChatRightAdvance(): Component {
     <layer
       w="fill"
       h="fill"
-      onKey={(event) => {
+      onAction={(event) => {
+        if (event.action !== Actions.ui_accept) {
+          return;
+        }
         if (clientClock() < deadline) {
           return;
         }
         if (dialogueMayAdvance(DialogueGate.NO_TOPLEVEL, DialogueGate.CHATBOX) === false) {
           return;
         }
-        if (event.keyCode !== AdvanceKey.SPACE) {
-          return;
+        const continued: Boolean = advanceFeedback(continueLine);
+        if (continued) {
+          event.handled();
         }
-        advanceFeedback(continueLine);
         setDeadline(clientClock() + ADVANCE_DEBOUNCE);
       }}
     />
