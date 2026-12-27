@@ -6,6 +6,7 @@ import { rebuildPmbox } from '../pm_chat/pm-chat.helpers';
 import { chatboxTimerArmed } from '../pm_chat/pm-chat.state';
 import { newestChatUid } from './chatout';
 import { chatAlertSet } from './chat-buttons';
+import { endPadChat, padChatPadChanged } from './chat-line';
 import { chatTransmit } from './chat-messages.helpers';
 import { chatboxRelayout, rebuildChatbox } from './chatbox-chrome';
 import { chatboxVarTransmit } from './chatbox.init';
@@ -23,6 +24,8 @@ export function ChatSubscriptions(): Component {
   }
 
   useWatch(Engine.SUB_CHANGE, () => chatMountsChanged());
+
+  useWatch(Engine.PAD, () => padChatPadChanged(), host);
 
   useWatch(
     [
@@ -130,6 +133,10 @@ export function chatMountsChanged(): void {
   chatoverlayRef.hide = hideOverlay;
   crmspaceRef.hide = hideChat;
   chatboxAreaRef.hide = hideChat;
+
+  if (modalOpen || overlayOpen) {
+    endPadChat();
+  }
 }
 
 export function chatToggleChanged(off: Boolean): void {

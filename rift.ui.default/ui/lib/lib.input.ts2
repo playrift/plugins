@@ -127,6 +127,7 @@ export function inputLimit(mode: Int, text: String): Int {
 }
 
 export enum InputKey {
+  ESCAPE = 13,
   ENTER = 84,
   BACKSPACE = 85,
 }

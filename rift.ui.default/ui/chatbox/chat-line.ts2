@@ -1,15 +1,16 @@
-import { CS2, Input, useState } from 'ts2';
+import { CS2, Input, Pad, useState } from 'ts2';
 
 import { chatinput } from '../lib/game/varcs';
 import { ToplevelComponents } from '../lib/lib.constants';
 import { toplevelComponents } from '../lib/lib.helpers';
-import { chatLineOpen } from './chatbox.state';
+import { PAD_CHAT_ASKED, PAD_CHAT_KEYBOARD_SEEN, PAD_CHAT_NONE, chatLineOpen, padChat } from './chatbox.state';
 
 export const ChatLine = {
   CLOSED: 0,
   OPEN: 1,
   WASD_MOVEMENT_ON: 1,
   OPENING_CHARACTERS: '/:',
+  PAD_KEYBOARD_OP: 'Type',
 };
 
 export function pressEnterToChat(): Boolean {
@@ -26,6 +27,7 @@ export function chatLineIsOpen(): Boolean {
 }
 
 export function chatLineInit(): void {
+  endPadChat();
   if (!pressEnterToChat()) {
     return;
   }
@@ -54,7 +56,59 @@ export function chatLineTakesCancel(): Boolean {
 }
 
 export function typingBoxOpened(kind: Int): void {
+  const [, setPadChat] = useState(padChat);
+  setPadChat(PAD_CHAT_NONE);
   Input.typing(kind);
+}
+
+export function padInUse(): Boolean {
+  const mode: Int = CS2.native_pad_mode();
+  return mode !== Pad.Mode.none;
+}
+
+export function padChatIsOpen(): Boolean {
+  const [state] = useState(padChat);
+  return state !== PAD_CHAT_NONE;
+}
+
+export function openPadChat(): void {
+  const [, setPadChat] = useState(padChat);
+  setPadChat(PAD_CHAT_ASKED);
+  Input.typing(Input.Typing.text);
+}
+
+export function endPadChat(): void {
+  const [state, setPadChat] = useState(padChat);
+  if (state === PAD_CHAT_NONE) {
+    return;
+  }
+
+  setPadChat(PAD_CHAT_NONE);
+  Input.typing(Input.Typing.none);
+}
+
+export function padChatPadChanged(): void {
+  const [state, setPadChat] = useState(padChat);
+  if (state === PAD_CHAT_NONE) {
+    return;
+  }
+
+  if (padKeyboardShows()) {
+    setPadChat(PAD_CHAT_KEYBOARD_SEEN);
+    return;
+  }
+  if (state === PAD_CHAT_KEYBOARD_SEEN) {
+    endPadChat();
+  }
+}
+
+function padKeyboardShows(): Boolean {
+  const mode: Int = CS2.native_pad_mode();
+  if (mode !== Pad.Mode.modal) {
+    return false;
+  }
+  const op: String = CS2.native_pad_button_op(Pad.Button.bottom);
+  return CS2.compare(op, ChatLine.PAD_KEYBOARD_OP) === 0;
 }
 
 export function typingBoxClosed(): void {

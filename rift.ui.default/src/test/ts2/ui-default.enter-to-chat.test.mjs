@@ -13,6 +13,7 @@ const DESKTOP_FRAMES = [RESIZABLE, CLASSIC];
 const ESCAPE_PRESS = ['ui_cancel', 'ui_close_dialog'];
 
 const CHATBOX = 'chatbox';
+const CHAT_MODAL = 'chatbox_chatmodal';
 const INPUT_LINE = 'chatbox_input_line';
 const CHAT_KEY = 'chatbox.chatdefault-onkey.chatDefaultOnKey';
 const INPUT_LINE_HOVER = 'chatbox.chat-input.component.textColourSwapper';
@@ -27,6 +28,7 @@ const INVENTORY_SIDE = 3;
 
 const ENTER = 84;
 const BACKSPACE = 85;
+const ESCAPE = 13;
 const NO_KEY = 0;
 
 const TYPING = { none: 0, text: 1, amount: 2, name: 3 };
@@ -38,6 +40,12 @@ const PROMPTS = [
   { script: 'chatbox.meslayer.meslayerMode6', args: ['Bob'], kind: TYPING.text },
   { script: 'chatbox.meslayer.meslayerMode18', args: [], kind: TYPING.text },
 ];
+
+const PAD_IN_USE = { mode: 'world', family: 'xbox' };
+const PAD_IDLE = { mode: 'none', family: 'xbox' };
+const PAD_KEYBOARD_UP = { mode: 'modal', buttons: { bottom: { op: 'Type' } } };
+const PAD_KEYBOARD_GONE = { mode: 'world', buttons: { bottom: { op: '' } } };
+const PAD_FOCUS_MOVED = { mode: 'world', focus: INPUT_LINE };
 
 const PLAYER = 'Ann';
 const PROMPT = `${PLAYER}: Press Enter to chat`;
@@ -57,8 +65,8 @@ async function chatboxIn(frame, wasdMovement, builtins = {}) {
   return ui;
 }
 
-async function chatboxWithTheMainModal(frame, wasdMovement) {
-  const ui = await chatboxIn(frame, wasdMovement);
+async function chatboxWithTheMainModal(frame, wasdMovement, builtins = {}) {
+  const ui = await chatboxIn(frame, wasdMovement, builtins);
   ui.open(frame, `${frame}_side${INVENTORY_SIDE}`, INVENTORY);
   ui.open(frame, `${frame}_mainmodal`, MODAL_PANEL);
   ui.cycles(5);
@@ -311,14 +319,17 @@ test('on the phone frame each chatbox prompt tells the client its kind as it ope
 });
 
 for (const frame of DESKTOP_FRAMES) {
-  test(`while WASD movement is off on ${frame}, outside a prompt, nothing is told the client`, async () => {
+  test(`while WASD movement is off on ${frame}, outside a prompt and the pad's Chat, nothing is told the client`, async () => {
     const kinds = [];
     const ui = await chatboxIn(frame, 0, { keyboard_typing_kind_set: (kind) => { kinds.push(kind); } });
 
     assert.equal(inputLine(ui), lineShowing(''));
     typeInto(ui, 'x');
     press(ui, ENTER);
-    ui.pressAction('chat_open');
+    press(ui, ESCAPE);
+    ui.pressAction(ESCAPE_PRESS);
+    ui.pad(PAD_KEYBOARD_UP);
+    ui.pad(PAD_KEYBOARD_GONE);
     ui.cycles(5);
 
     assert.deepEqual(kinds, []);
@@ -377,17 +388,6 @@ for (const frame of DESKTOP_FRAMES) {
     assert.deepEqual(sent(ui), []);
   });
 
-  test(`with WASD movement off, chat_open puts the pad focus on ${frame}'s chat line, which stays as it is`, async () => {
-    const ui = await chatboxIn(frame, 0);
-    typeInto(ui, 'hi');
-
-    ui.pressAction('chat_open');
-
-    assert.equal(ui.padFocus(), INPUT_LINE);
-    assert.equal(inputLine(ui), lineShowing('hi'));
-    assert.equal(ui.keyboardTyping(), null);
-  });
-
   test(`chat_open does nothing on ${frame} before the display name is set`, async () => {
     const ui = await loadTs2Build(BUILD, { builtins: { chat_playername: () => PLAYER } });
     ui.realm({ wasdMovement: 1 });
@@ -404,7 +404,7 @@ for (const frame of DESKTOP_FRAMES) {
   });
 }
 
-test('with WASD movement on, chat_open on the phone frame puts the pad focus on its chat line, which is always open', async () => {
+test('with WASD movement on and no pad in use, chat_open on the phone frame puts the pad focus on its chat line, which is always open, and tells the client no kind', async () => {
   const ui = await chatboxIn(MOBILE, 1, { on_mobile: () => 1 });
 
   ui.pressAction('chat_open');
@@ -412,6 +412,7 @@ test('with WASD movement on, chat_open on the phone frame puts the pad focus on 
   assert.equal(ui.padFocus(), INPUT_LINE);
   assert.equal(inputLine(ui), lineShowing('', SEE_THROUGH_TYPED_TAG));
   assert.equal(ui.keyboardTyping(), null);
+  assert.equal(ui.typingKind(), null);
 });
 
 for (const frame of DESKTOP_FRAMES) {
@@ -443,5 +444,266 @@ for (const frame of DESKTOP_FRAMES) {
     ui.cycles(1);
 
     assert.deepEqual(written.slice(named).filter((rgb) => rgb === NO_NAME_HOVER_GREY), []);
+  });
+}
+
+function padChatOpen(ui) {
+  ui.pad(PAD_IN_USE);
+  ui.pressAction('chat_open');
+}
+
+async function padChatIn(frame, builtins = {}) {
+  const ui = await chatboxWithTheMainModal(frame, 0, builtins);
+  typeInto(ui, 'hi');
+  padChatOpen(ui);
+  return ui;
+}
+
+async function phonePadChatIn(builtins = {}) {
+  const ui = await chatboxIn(MOBILE, 1, { on_mobile: () => 1, ...builtins });
+  padChatOpen(ui);
+  return ui;
+}
+
+for (const frame of DESKTOP_FRAMES) {
+  test(`with WASD movement off, the pad's Chat (chat_open) tells the client ${frame}'s chat line takes text, moves no pad focus and keeps what is typed`, async () => {
+    const ui = await chatboxIn(frame, 0);
+    typeInto(ui, 'hi');
+
+    padChatOpen(ui);
+
+    assert.equal(ui.actionHandled('chat_open'), true);
+    assert.equal(ui.typingKind(), TYPING.text);
+    assert.equal(ui.padFocus(), null);
+    assert.equal(inputLine(ui), lineShowing('hi'));
+    assert.deepEqual(sent(ui), []);
+  });
+
+  test(`with WASD movement off, after the pad's Chat on ${frame}, Done (Enter) sends the line and tells the client none`, async () => {
+    const ui = await padChatIn(frame);
+
+    press(ui, ENTER);
+
+    assert.deepEqual(sent(ui), [{ builtin: 'chat_sendpublic', args: '"hi", 0' }]);
+    assert.equal(inputLine(ui), lineShowing(''));
+    assert.equal(ui.typingKind(), TYPING.none);
+  });
+
+  test(`with WASD movement off, after the pad's Chat on ${frame}, Done (Enter) on an empty line sends nothing and tells the client none`, async () => {
+    const ui = await chatboxIn(frame, 0);
+    padChatOpen(ui);
+
+    press(ui, ENTER);
+
+    assert.deepEqual(sent(ui), []);
+    assert.equal(ui.typingKind(), TYPING.none);
+  });
+
+  test(`with WASD movement off, after the pad's Chat on ${frame}, a back-out (Escape reaching the line) sends nothing and tells the client none`, async () => {
+    const ui = await chatboxIn(frame, 0);
+    padChatOpen(ui);
+
+    press(ui, ESCAPE);
+
+    assert.deepEqual(sent(ui), []);
+    assert.equal(ui.typingKind(), TYPING.none);
+  });
+
+  for (const action of ESCAPE_PRESS) {
+    test(`with WASD movement off, after the pad's Chat on ${frame}, ${action} tells the client none, keeps the line and closes no window`, async () => {
+      const ui = await padChatIn(frame);
+      const before = closeRequests(ui);
+
+      ui.pressAction(action);
+
+      assert.equal(ui.actionHandled(action), true);
+      assert.equal(ui.typingKind(), TYPING.none);
+      assert.equal(closeRequests(ui), before);
+      assert.equal(inputLine(ui), lineShowing('hi'));
+      assert.deepEqual(sent(ui), []);
+    });
+  }
+
+  test(`with WASD movement off, after the pad's Chat on ${frame}, one Esc press tells the client none and closes no window; the next press closes the window`, async () => {
+    const ui = await padChatIn(frame);
+    const before = closeRequests(ui);
+
+    escapePress(ui);
+    assert.equal(ui.typingKind(), TYPING.none);
+    assert.equal(closeRequests(ui), before);
+
+    escapePress(ui);
+    assert.equal(closeRequests(ui), before + 1);
+  });
+
+  test(`with WASD movement off, after the pad's Chat on ${frame}, the server opening a dialogue in the chatbox's chat modal tells the client none`, async () => {
+    const ui = await padChatIn(frame);
+
+    ui.open(CHATBOX, CHAT_MODAL, MODAL_PANEL);
+    ui.cycles(1);
+
+    assert.equal(ui.typingKind(), TYPING.none);
+  });
+
+  test(`with WASD movement off, after the pad's Chat on ${frame}, the pad's keyboard going away once seen up tells the client none (Engine.PAD, inferred)`, async () => {
+    const ui = await padChatIn(frame);
+
+    ui.pad(PAD_FOCUS_MOVED);
+    assert.equal(ui.typingKind(), TYPING.text, 'before the keyboard is seen up, a pad change leaves the line taking text');
+
+    ui.pad(PAD_KEYBOARD_UP);
+    assert.equal(ui.typingKind(), TYPING.text, 'the keyboard up leaves it taking text');
+
+    ui.pad(PAD_KEYBOARD_GONE);
+    assert.equal(ui.typingKind(), TYPING.none);
+  });
+
+  test(`with WASD movement off, after the pad's Chat on ${frame} and its way out, nothing more is told the client`, async () => {
+    const kinds = [];
+    const ui = await padChatIn(frame, { keyboard_typing_kind_set: (kind) => { kinds.push(kind); } });
+    press(ui, ENTER);
+    assert.deepEqual(kinds, [TYPING.text, TYPING.none]);
+
+    press(ui, ENTER);
+    press(ui, ESCAPE);
+    escapePress(ui);
+    ui.pad(PAD_KEYBOARD_UP);
+    ui.pad(PAD_KEYBOARD_GONE);
+    ui.open(CHATBOX, CHAT_MODAL, MODAL_PANEL);
+    ui.cycles(2);
+
+    assert.deepEqual(kinds, [TYPING.text, TYPING.none]);
+  });
+}
+
+test('with WASD movement off, the pad\'s Chat on the phone frame tells the client its chat line takes text and moves no pad focus', async () => {
+  const ui = await chatboxIn(MOBILE, 0, { on_mobile: () => 1 });
+
+  padChatOpen(ui);
+
+  assert.equal(ui.typingKind(), TYPING.text);
+  assert.equal(ui.padFocus(), null);
+});
+
+test('with WASD movement off, a frame loading after the pad\'s Chat tells the client none, and its chat line starts with no pad Chat open', async () => {
+  const kinds = [];
+  const ui = await padChatIn(RESIZABLE, { keyboard_typing_kind_set: (kind) => { kinds.push(kind); } });
+
+  ui.open(CLASSIC);
+  ui.cycles(5);
+  ui.open(CLASSIC, `${CLASSIC}_chat_container`, CHATBOX);
+  ui.cycles(5);
+  assert.deepEqual(kinds, [TYPING.text, TYPING.none]);
+
+  press(ui, ENTER);
+  press(ui, ESCAPE);
+  ui.pad(PAD_KEYBOARD_UP);
+  ui.pad(PAD_KEYBOARD_GONE);
+
+  assert.deepEqual(kinds, [TYPING.text, TYPING.none]);
+});
+
+test('with WASD movement off, a chatbox prompt\'s kind is left as it is by every way out of the pad\'s Chat', async () => {
+  const ui = await chatboxWithTheMainModal(RESIZABLE, 0);
+  ui.call(PROMPTS[0].script, ...PROMPTS[0].args);
+  assert.equal(ui.typingKind(), TYPING.amount);
+
+  ui.pressAction('ui_close_dialog');
+  ui.pad(PAD_KEYBOARD_UP);
+  ui.pad(PAD_KEYBOARD_GONE);
+  press(ui, ESCAPE);
+
+  assert.equal(ui.typingKind(), TYPING.amount);
+});
+
+test('with WASD movement off, a chatbox prompt opening over the pad\'s Chat keeps its own kind until it closes, and closes as none', async () => {
+  const ui = await padChatIn(RESIZABLE);
+  ui.pad(PAD_KEYBOARD_UP);
+
+  ui.call(PROMPTS[0].script, ...PROMPTS[0].args);
+  assert.equal(ui.typingKind(), TYPING.amount);
+
+  ui.pad(PAD_KEYBOARD_GONE);
+  ui.pressAction('ui_close_dialog');
+  assert.equal(ui.typingKind(), TYPING.amount);
+
+  ui.call(MESLAYER_CLOSE, 1, 1, 0);
+  assert.equal(ui.typingKind(), TYPING.none);
+});
+
+for (const frame of DESKTOP_FRAMES) {
+  for (const pad of [{ what: 'no pad', state: {} }, { what: 'a pad plugged in but not in use', state: PAD_IDLE }]) {
+    test(`with WASD movement off and ${pad.what}, chat_open on ${frame} puts the pad focus on the chat line as before and tells the client no kind`, async () => {
+      const kinds = [];
+      const ui = await chatboxIn(frame, 0, { keyboard_typing_kind_set: (kind) => { kinds.push(kind); } });
+      ui.pad(pad.state);
+      typeInto(ui, 'hi');
+
+      ui.pressAction('chat_open');
+      press(ui, ENTER);
+      escapePress(ui);
+
+      assert.equal(ui.padFocus(), INPUT_LINE);
+      assert.deepEqual(kinds, []);
+    });
+  }
+
+  test(`with WASD movement on and a pad in use, chat_open opens ${frame}'s closed line as before`, async () => {
+    const ui = await chatboxIn(frame, 1);
+    ui.pad(PAD_IN_USE);
+
+    ui.pressAction('chat_open');
+
+    assert.equal(inputLine(ui), lineShowing(''));
+    assert.equal(ui.keyboardTyping(), 1);
+    assert.equal(ui.padFocus(), null);
+  });
+}
+
+test('with WASD movement on and a pad plugged in but not in use, chat_open on the phone frame puts the pad focus on its chat line as before and tells the client no kind', async () => {
+  const ui = await chatboxIn(MOBILE, 1, { on_mobile: () => 1 });
+  ui.pad(PAD_IDLE);
+
+  ui.pressAction('chat_open');
+
+  assert.equal(ui.padFocus(), INPUT_LINE);
+  assert.equal(ui.typingKind(), null);
+});
+
+test('with WASD movement on and a pad in use, the pad\'s Chat on the phone frame tells the client its chat line takes text and moves no pad focus', async () => {
+  const ui = await phonePadChatIn();
+
+  assert.equal(ui.actionHandled('chat_open'), true);
+  assert.equal(ui.typingKind(), TYPING.text);
+  assert.equal(ui.padFocus(), null);
+});
+
+test('with WASD movement on, after the pad\'s Chat on the phone frame, Done (Enter) sends the line and tells the client none', async () => {
+  const ui = await phonePadChatIn();
+  typeInto(ui, 'hi');
+
+  press(ui, ENTER);
+
+  assert.deepEqual(sent(ui), [{ builtin: 'chat_sendpublic', args: '"hi", 0' }]);
+  assert.equal(ui.typingKind(), TYPING.none);
+});
+
+for (const way of ['back-out', ...ESCAPE_PRESS, 'chat modal', 'pad keyboard gone']) {
+  test(`with WASD movement on, after the pad's Chat on the phone frame, the ${way} tells the client none`, async () => {
+    const ui = await phonePadChatIn();
+
+    if (way === 'back-out') press(ui, ESCAPE);
+    if (ESCAPE_PRESS.includes(way)) ui.pressAction(way);
+    if (way === 'chat modal') {
+      ui.open(CHATBOX, CHAT_MODAL, MODAL_PANEL);
+      ui.cycles(1);
+    }
+    if (way === 'pad keyboard gone') {
+      ui.pad(PAD_KEYBOARD_UP);
+      assert.equal(ui.typingKind(), TYPING.text);
+      ui.pad(PAD_KEYBOARD_GONE);
+    }
+
+    assert.equal(ui.typingKind(), TYPING.none);
   });
 }

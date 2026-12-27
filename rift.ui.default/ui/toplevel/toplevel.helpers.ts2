@@ -3,7 +3,7 @@ import { CS2, useServerState, useState } from 'ts2';
 
 import { cameraDoZoom, zoomPositionSlider } from '../oculus/oculus.camera';
 import { chatmodalRef } from '../chatbox/chatbox.constants';
-import { chatLineTakesCancel, escapeChatLine } from '../chatbox/chat-line';
+import { chatLineTakesCancel, endPadChat, escapeChatLine, padChatIsOpen } from '../chatbox/chat-line';
 import { sidePanelOpen } from '../orbs/orbs.helpers';
 import { dialogueMayAdvance } from '../lib/lib.dialogue';
 import {
@@ -85,6 +85,10 @@ export function closeModal(mainmodal: ComponentId, sidemodal: ComponentId, inven
 }
 
 export function cancelTyping(): Boolean {
+  if (padChatIsOpen()) {
+    endPadChat();
+    return true;
+  }
   if (dialogueMayAdvance(-1, -1) === false) {
     return false;
   }
@@ -100,6 +104,10 @@ export function cancelTyping(): Boolean {
 }
 
 export function closeDialog(floater: ComponentId, mainmodal: ComponentId, sidemodal: ComponentId, inventoryOpen: Boolean): Boolean {
+  if (padChatIsOpen()) {
+    endPadChat();
+    return true;
+  }
   if (dialogueMayAdvance(-1, -1) === false) {
     return false;
   }

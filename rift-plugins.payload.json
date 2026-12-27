@@ -2,7 +2,7 @@
   "repository": "Rift",
   "product": "plugin-index",
   "channel": "stable",
-  "seq": 41,
+  "seq": 42,
   "plugins": [
     {
       "id": "rift.ui.default",
@@ -10,7 +10,7 @@
       "author": "Rift",
       "description": "Provides a bulk of the basic game UI. Top-level interfaces `resizable`, `classic` and `mobile`. The chat box, equipment, friends list, inventory, logout and minimap orbs.",
       "licence": "MIT",
-      "source": "https://github.com/playrift/plugins/tree/rift.ui.default-1.0.10/rift.ui.default",
+      "source": "https://github.com/playrift/plugins/tree/rift.ui.default-1.0.11/rift.ui.default",
       "versions": [
         {
           "version": "1.0.0",
@@ -93,6 +93,16 @@
           "jar": "https://github.com/playrift/plugins/releases/download/rift.ui.default-1.0.10/rift.ui.default-1.0.10.jar",
           "sha256": "f594be09323228fb9c06990a5b45f4892ea4ea80aa24f4aa35cb2161fd616543",
           "size": 253352
+        },
+        {
+          "version": "1.0.11",
+          "engine": "^1.4.0",
+          "depends": {},
+          "optional": {},
+          "ts2_binding": "ts2-kotlin/2",
+          "jar": "https://github.com/playrift/plugins/releases/download/rift.ui.default-1.0.11/rift.ui.default-1.0.11.jar",
+          "sha256": "aa2d6baa428a2a4cc49ad22fd4c129958f2f9b0109c5fe2ab246116d96fa6220",
+          "size": 253811
         }
       ]
     },

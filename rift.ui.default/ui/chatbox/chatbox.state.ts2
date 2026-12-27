@@ -59,3 +59,9 @@ export const chatPaneTransparent = sessionState(0);
 export const chatAlertMarks = sessionState(0);
 
 export const chatLineOpen = sessionState(0);
+
+export const padChat = sessionState(0);
+
+export const PAD_CHAT_NONE = 0;
+export const PAD_CHAT_ASKED = 1;
+export const PAD_CHAT_KEYBOARD_SEEN = 2;

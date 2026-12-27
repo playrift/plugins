@@ -5,7 +5,17 @@ import { chatTabfeedbackspam, chatView, chatinput, lastPmReceivedSender } from '
 import { chatMessage, clientClock } from '../lib/lib.engine';
 import { dialogueMayAdvance } from '../lib/lib.dialogue';
 import { InputKey, InputMode, addToInputString } from '../lib/lib.input';
-import { ChatLine, chatLineIsOpen, closeChatLine, openChatLine, pressEnterToChat } from './chat-line';
+import {
+  ChatLine,
+  chatLineIsOpen,
+  closeChatLine,
+  endPadChat,
+  openChatLine,
+  openPadChat,
+  padChatIsOpen,
+  padInUse,
+  pressEnterToChat,
+} from './chat-line';
 import { chatSend } from './chat-send';
 import { ChatTab } from './chatbox.data';
 import { chatboxAreaRef, chatdisplayRef, inputLineRef } from './chatbox.constants';
@@ -28,6 +38,10 @@ export function chatDefaultOnAction(action: Int): Boolean {
   }
 
   if (!pressEnterToChat()) {
+    if (padInUse()) {
+      openPadChat();
+      return true;
+    }
     CS2.native_if_pad_focus(inputLineRef);
     return true;
   }
@@ -40,6 +54,10 @@ export function chatDefaultOnAction(action: Int): Boolean {
 }
 
 export function chatDefaultOnKey(key: Int, keyChar: Char): void {
+  if (key === InputKey.ESCAPE && padChatIsOpen()) {
+    endPadChat();
+    return;
+  }
   if (CS2.if_hide_get(chatdisplayRef) || CS2.if_hide_get(chatboxAreaRef)) {
     return;
   }
@@ -237,6 +255,7 @@ export function chatDefaultOnKey(key: Int, keyChar: Char): void {
     if (pressEnterToChat()) {
       closeChatLine();
     }
+    endPadChat();
   } else if (key === ChatKey.PAGE_UP) {
     if (staff === 1) {
       chatoutScrollUp();
