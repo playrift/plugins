@@ -1,5 +1,6 @@
-import { CS2, useInterval, useOnResize, useRef, useState, useUniverse } from 'ts2';
+import { Actions, CS2, Input, useInterval, useOnResize, useRef, useState, useUniverse } from 'ts2';
 
+import { typingBoxOpened } from 'rift.ui.default/chatbox/chat-line';
 import { keyboardHide, keyboardShow } from 'rift.ui.default/chatbox/meslayer';
 import { keyboardTimeout, tooltipBuilt, worldmapSearching } from 'rift.ui.default/lib/game/varcs';
 import { clientClock, playSound, textWidth } from 'rift.ui.default/lib/lib.engine';
@@ -17,7 +18,7 @@ import {
   Flag, Missing, Shown, TOGGLE_ROWS, Tooltip, WorldmapAngle, WorldmapArt, WorldmapChoice, WorldmapColour, WorldmapEdge,
   WorldmapEmbedded, WorldmapFont, WorldmapKey, WorldmapLayout, WorldmapLevel, WorldmapModel, WorldmapOption,
   WorldmapOptionSounds, WorldmapScrollbar, WorldmapSearch, WorldmapSound, WorldmapTiming, WorldmapToggle, WorldmapZoom, WorldmapZoomStep,
-  dodgerRef, frameRef, worldmapRef,
+  dodgerRef, escapePart, frameRef, worldmapRef,
 } from './worldmap.constants';
 import {
   coordInMap, edgeDragMinus, edgeDragPos, flashKeyCategory, initialMap, keyPanelWidth, mapListFont, mapListSlot, mapListWidth,
@@ -184,13 +185,21 @@ function WorldmapWindow(): Component {
   return (
     <>
       <layer x="center" y="center" w="fill" h="fill" hide noClickThrough />
-      <layer ref={escapeRef} x={0} y={0} w={0} h={0} options={[{ label: 'Close', hotkey: WorldmapKey.ESCAPE }]} />
+      <layer ref={escapeRef} x={0} y={0} w={0} h={0} options={['Close']} />
 
       <layer
         ref={windowRef}
         x={display ? 'center' : boxX} y={display ? 'center' : boxY}
         w={{ fill: display ? 0 : minusW }} h={{ fill: display ? 0 : minusH }}
         noClickThrough
+        onAction={(event) => {
+          if (event.action !== Actions.ui_close_dialog) {
+            return;
+          }
+
+          CS2.if_triggerop(escapePart, -1, WorldmapOption.FIRST);
+          event.handled();
+        }}
       >
         <rect x="center" y="center" w="fill" h="fill" fill color={WorldmapColour.BLACK} />
 
@@ -1039,6 +1048,7 @@ function SearchField({ width }: { width: Int }): Component {
 
           setQuery('');
           setSearching(Flag.ON);
+          typingBoxOpened(Input.Typing.text);
           keyboardShow(WorldmapSearch.KEYBOARD_MODE, WorldmapSearch.KEYBOARD_LIMIT);
           CS2.cc_find(event.component, event.subId);
           CS2.key_input_mode_active_component_set();
@@ -1060,16 +1070,22 @@ function SearchField({ width }: { width: Int }): Component {
             return;
           }
 
-          if (event.keyCode === WorldmapKey.ESCAPE) {
-            playSound(WorldmapSound.CLICK);
-            stopSearching();
-            keyboardHide();
-            setTyped(typed + 1);
+          setQuery(addToInputString(query, WorldmapSearch.INPUT_MODE, event.keyCode, event.keyChar));
+          setTyped(typed + 1);
+        } : undefined}
+        onAction={on ? (event) => {
+          if (event.action !== Actions.ui_cancel) {
+            return;
+          }
+          if (keyTimeout > clientClock()) {
             return;
           }
 
-          setQuery(addToInputString(query, WorldmapSearch.INPUT_MODE, event.keyCode, event.keyChar));
+          playSound(WorldmapSound.CLICK);
+          stopSearching();
+          keyboardHide();
           setTyped(typed + 1);
+          event.handled();
         } : undefined}
       />
       <text

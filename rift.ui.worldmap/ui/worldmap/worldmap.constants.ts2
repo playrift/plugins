@@ -1,8 +1,10 @@
-import { createRef } from 'ts2';
+import { createRef, partOf } from 'ts2';
 
 import { GameFonts, GameModels, GameSounds, GameSprites, GameTags } from './worldmap.assets';
 
 export const worldmapRef = createRef('worldmap');
+
+export const escapePart = partOf(worldmapRef, 'escape');
 
 export const dodgerRef = createRef();
 
@@ -113,7 +115,6 @@ export const TOGGLE_ROWS = [
 
 export enum WorldmapKey {
   ENTER = 84,
-  ESCAPE = 13,
 }
 
 export enum WorldmapOption {

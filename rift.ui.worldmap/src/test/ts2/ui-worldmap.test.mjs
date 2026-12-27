@@ -172,3 +172,95 @@ test('the close button clicks as it closes', async () => {
   assert.equal(engine.soundsPlayed.length, soundsBefore + 1);
   assert.deepEqual(ui.calls('if_button').map((call) => call.args), ['"worldmap_close", 1']);
 });
+
+function chooseSearchOption(ui, option) {
+  ui.find('worldmap', { option }).option(1);
+  ui.cycles(2);
+}
+
+test('with the realm\'s WASD movement on, the search tells the client it is typing while it is open, and not once it quits', async () => {
+  const { ui } = await worldMap();
+  ui.realm({ wasdMovement: 1 });
+
+  chooseSearchOption(ui, 'Search');
+  assert.equal(ui.keyboardTyping(), 1);
+
+  chooseSearchOption(ui, 'Quit');
+  assert.equal(ui.keyboardTyping(), 0);
+});
+
+test('with the realm\'s WASD movement off, the search still tells the client it takes text while open and none once it quits, and opening the map tells nothing', async () => {
+  const { ui } = await worldMap();
+  assert.equal(ui.typingKind(), null);
+
+  chooseSearchOption(ui, 'Search');
+  assert.equal(ui.typingKind(), 1);
+
+  chooseSearchOption(ui, 'Quit');
+  assert.equal(ui.typingKind(), 0);
+});
+
+test('ui_close_dialog asks the server to close the world map, as its Close does', async () => {
+  const { ui } = await worldMap();
+
+  ui.pressAction('ui_close_dialog');
+  ui.cycles(1);
+
+  assert.deepEqual(ui.calls('if_button').map((call) => call.args), ['"worldmap_escape", 1']);
+});
+
+test('ui_cancel stops the search and leaves the world map open', async () => {
+  const { ui } = await worldMap();
+  ui.realm({ wasdMovement: 1 });
+  chooseSearchOption(ui, 'Search');
+  const sent = ui.calls('if_button').length;
+
+  ui.pressAction('ui_cancel');
+  ui.cycles(1);
+
+  assert.equal(ui.keyboardTyping(), 0);
+  assert.deepEqual(ui.find('worldmap', { option: 'Search' }).options, ['Search']);
+  assert.equal(ui.calls('if_button').length, sent);
+});
+
+test('ui_cancel with no search open does nothing', async () => {
+  const { ui } = await worldMap();
+
+  ui.pressAction('ui_cancel');
+  ui.cycles(1);
+
+  assert.deepEqual(ui.calls('if_button'), []);
+});
+
+test('one Esc press (ui_cancel and ui_close_dialog together) while searching stops the search and leaves the world map open: the search handles the press', async () => {
+  const { ui } = await worldMap();
+  ui.realm({ wasdMovement: 1 });
+  chooseSearchOption(ui, 'Search');
+
+  ui.pressAction(['ui_cancel', 'ui_close_dialog']);
+  ui.cycles(1);
+
+  assert.equal(ui.keyboardTyping(), 0);
+  assert.equal(ui.actionHandled('ui_cancel'), true);
+  assert.equal(ui.actionHandled('ui_close_dialog'), true);
+});
+
+test('with the realm\'s WASD movement on, the search tells the client it takes text while open, and none once it quits', async () => {
+  const { ui } = await worldMap();
+  ui.realm({ wasdMovement: 1 });
+
+  chooseSearchOption(ui, 'Search');
+  assert.equal(ui.typingKind(), 1);
+
+  chooseSearchOption(ui, 'Quit');
+  assert.equal(ui.typingKind(), 0);
+});
+
+test('ui_close_dialog on the world map handles the press, so nothing behind it closes too', async () => {
+  const { ui } = await worldMap();
+
+  ui.pressAction('ui_close_dialog');
+  ui.cycles(1);
+
+  assert.equal(ui.actionHandled('ui_close_dialog'), true);
+});

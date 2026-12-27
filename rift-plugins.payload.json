@@ -2,7 +2,7 @@
   "repository": "Rift",
   "product": "plugin-index",
   "channel": "stable",
-  "seq": 37,
+  "seq": 38,
   "plugins": [
     {
       "id": "rift.ui.default",
@@ -102,7 +102,7 @@
       "author": "Rift",
       "description": "The world map UI, linked with your games world maps files.",
       "licence": "MIT",
-      "source": "https://github.com/playrift/plugins/tree/rift.ui.worldmap-1.0.2/rift.ui.worldmap",
+      "source": "https://github.com/playrift/plugins/tree/rift.ui.worldmap-1.0.4/rift.ui.worldmap",
       "versions": [
         {
           "version": "1.0.0",
@@ -139,6 +139,18 @@
           "jar": "https://github.com/playrift/plugins/releases/download/rift.ui.worldmap-1.0.2/rift.ui.worldmap-1.0.2.jar",
           "sha256": "35c171a57f33de806b2e94769ace0eb8c18ad42ff55b9a109b1ad8929f067351",
           "size": 51874
+        },
+        {
+          "version": "1.0.4",
+          "engine": "^1.4.0",
+          "depends": {
+            "rift.ui.default": "^1.0.10"
+          },
+          "optional": {},
+          "ts2_binding": "ts2-kotlin/2",
+          "jar": "https://github.com/playrift/plugins/releases/download/rift.ui.worldmap-1.0.4/rift.ui.worldmap-1.0.4.jar",
+          "sha256": "ca4b161ee388bcff1d9be7288683d237e1fb8db2f97eafcad78c1ba6d841160a",
+          "size": 52086
         }
       ]
     },

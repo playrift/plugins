@@ -1,10 +1,9 @@
 import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Runtime } from '@playrift/ts2-web-runtime';
 import { loadTs2Build } from '@playrift/ts2-test-kit';
 
 const DEFAULT_UI_SOURCE = 'build/ts2-deps/rift.ui.default';
@@ -39,13 +38,6 @@ const SEVEN_PERCENT_SMALLER = { name: '693x320 CSS at the 7% smaller scale', wid
 const PHONES = [THE_USERS_IPHONE, SEVEN_PERCENT_SMALLER];
 const THE_MAP_BELOW_THE_CHAT_TAB_ROW = { x: 132, y: 34, width: 753, height: 400 };
 const UNDER_THE_CHAT_TAB_ROW = 34;
-
-let runtime;
-const openSub = Runtime.prototype.openSub;
-Runtime.prototype.openSub = function openSubKeepingTheRuntime(...args) {
-  runtime = this;
-  return openSub.apply(this, args);
-};
 
 const right = (bounds) => bounds.x + bounds.width;
 const bottom = (bounds) => bounds.y + bounds.height;
@@ -150,15 +142,9 @@ const phoneWithTheChat = (tab) => frameWithTheChat(PHONE, phoneClient(THE_USERS_
 const desktopWithTheChat = (tab) => frameWithTheChat(DESKTOP, { worldmap_loaded_is: () => true }, tab);
 
 function closeTheMap(ui, frame) {
-  assert.ok(runtime.closeSub(frameSlotId(frame, 'floater')), 'the floater held the world map');
+  assert.ok(ui.close(frame, `${frame}_floater`), 'the floater held the world map');
   ui.cycles(5);
   assert.throws(() => ui.component(WORLD_MAP, CLOSE), /has not made|not loaded/, 'the world map is no longer open');
-}
-
-function frameSlotId(frame, slot) {
-  const definition = JSON.parse(readFileSync(join(PHONE_DIST, 'interfaces.json'), 'utf8')).find((each) => each.name === frame);
-  const named = definition.componentRefs.find((each) => each.name === `${frame}_${slot}`);
-  return (definition.id << 16) | named.component;
 }
 
 function assertTheChatShows(ui, tab, what) {

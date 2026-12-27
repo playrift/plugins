@@ -1,5 +1,6 @@
 import { CS2, useState } from 'ts2';
 
+import { typingBoxClosed } from 'rift.ui.default/chatbox/chat-line';
 import { keyboardTimeout, tooltipBuilt, worldmapSearching } from 'rift.ui.default/lib/game/varcs';
 import { clientClock, hasBit, playSound, textWidth } from 'rift.ui.default/lib/lib.engine';
 import { signalHighPriorityInterface } from 'rift.ui.default/lib/lib.high-priority-interface';
@@ -229,11 +230,15 @@ export function toggleEffects(bits: Int): void {
 
 export function stopSearching(): void {
   const [, setQuery] = useState(worldmapSearch);
-  const [, setSearching] = useState(worldmapSearching);
+  const [searching, setSearching] = useState(worldmapSearching);
+  const wasSearching: Boolean = searching === Flag.ON;
   const [, setKeyTimeout] = useState(keyboardTimeout);
   setQuery('');
-  setSearching(0);
+  setSearching(Flag.OFF);
   setKeyTimeout(clientClock() + WorldmapTiming.SEARCH_KEYBOARD);
+  if (wasSearching) {
+    typingBoxClosed();
+  }
 }
 
 export function openMapList(): void {
