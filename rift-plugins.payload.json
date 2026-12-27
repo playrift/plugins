@@ -2,7 +2,7 @@
   "repository": "Rift",
   "product": "plugin-index",
   "channel": "stable",
-  "seq": 39,
+  "seq": 40,
   "plugins": [
     {
       "id": "rift.ui.default",
@@ -363,6 +363,18 @@
           "jar": "https://github.com/playrift/plugins/releases/download/rift.movement.pathfinding.bfs-1.0.1/rift.movement.pathfinding.bfs-1.0.1.jar",
           "sha256": "af9d109a9ffd5924f0561f1eb343d9769d7cb54f16be664dee52467fa4f0c8af",
           "size": 21429
+        },
+        {
+          "version": "1.1.0",
+          "engine": "^1.4.0",
+          "depends": {
+            "rift.movement.pathfinding": "^1.0.0"
+          },
+          "optional": {},
+          "ts2_binding": "ts2-kotlin/2",
+          "jar": "https://github.com/playrift/plugins/releases/download/rift.movement.pathfinding.bfs-1.1.0/rift.movement.pathfinding.bfs-1.1.0.jar",
+          "sha256": "d23f8f0f51c455c4bb79db4793ce26a1025e59572b4268721900a155f216ed69",
+          "size": 26733
         }
       ]
     },
