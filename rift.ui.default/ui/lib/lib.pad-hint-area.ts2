@@ -14,12 +14,26 @@ const Diamond = {
   HEIGHT_IN_TWENTIETHS: 23,
 };
 
+const PhoneHints = {
+  PER_CANVAS_HEIGHT: 480,
+  WIDTH: 256,
+  HEIGHT: 100,
+};
+
 export function padHintAreaWidth(canvasHeight: Int): Int {
   return twentiethsOfADiamond(canvasHeight, Diamond.WIDTH_IN_TWENTIETHS);
 }
 
 export function padHintAreaHeight(canvasHeight: Int): Int {
   return twentiethsOfADiamond(canvasHeight, Diamond.HEIGHT_IN_TWENTIETHS);
+}
+
+export function padHintAreaPhoneWidth(canvasHeight: Int): Int {
+  return atTheHintsScale(canvasHeight, PhoneHints.WIDTH);
+}
+
+export function padHintAreaPhoneHeight(canvasHeight: Int): Int {
+  return atTheHintsScale(canvasHeight, PhoneHints.HEIGHT);
 }
 
 export function padHintDodgerInit(dodger: ComponentId, area: ComponentId): void {
@@ -29,4 +43,9 @@ export function padHintDodgerInit(dodger: ComponentId, area: ComponentId): void 
 function twentiethsOfADiamond(canvasHeight: Int, twentieths: Int): Int {
   const divisor: Int = Diamond.PER_CANVAS_HEIGHT * Diamond.TWENTIETHS;
   return (canvasHeight * twentieths + divisor / 2) / divisor;
+}
+
+function atTheHintsScale(canvasHeight: Int, size: Int): Int {
+  const divisor: Int = PhoneHints.PER_CANVAS_HEIGHT;
+  return (canvasHeight * size + divisor / 2) / divisor;
 }

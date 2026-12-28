@@ -18,6 +18,7 @@ const STRETCH_FULL_HD = { width: 1920, height: 1080 };
 const CLASSIC_SIZE = { width: 800, height: 600 };
 const THE_USERS_PHONE = { width: 1119, height: 517, left: 79, right: 79, bottom: 483 };
 const THE_USERS_IPHONE = { width: 1044, height: 482, left: 74, right: 74, bottom: 450 };
+const A_TALL_PHONE = { width: 2400, height: 1080, left: 0, right: 0, bottom: 1080 };
 
 const FRAMES = [
   { frame: RESIZABLE, size: STRETCH },
@@ -134,13 +135,23 @@ for (const { frame, size } of [{ frame: RESIZABLE, size: STRETCH }, { frame: CLA
   });
 }
 
-test('on the phone the pad hint area sits at the bottom left: 4 right of the button column, on the HUD\'s bottom above the safe area', async () => {
+test('on the phone the pad hint area sits at the bottom left, 276 by 108: 4 right of the button column, its bottom on the HUD\'s bottom above the safe area', async () => {
   const ui = await phoneAt(THE_USERS_PHONE).opening;
 
-  assert.deepEqual(boxOf(ui, MOBILE), { x: 141, y: 393, width: 168, height: 74 });
+  assert.deepEqual(boxOf(ui, MOBILE), { x: 141, y: 359, width: 276, height: 108 });
 });
 
-test('on the phone the pad hint area follows the safe area and the canvas height when the screen changes', async () => {
+test('the phone\'s pad hint area holds the whole hint diamond, 256 by 100 at the hints\' scale of the canvas height over 480', async () => {
+  const ui = await phoneAt(A_TALL_PHONE).opening;
+  const hud = ui.component(MOBILE, `${MOBILE}_hud_container_back`).bounds;
+  const box = boxOf(ui, MOBILE);
+
+  assert.equal(box.width, 576);
+  assert.equal(box.height, 225);
+  assert.equal(box.y + box.height, hud.y + hud.height);
+});
+
+test('on the phone the pad hint area follows the safe area and the canvas height when the screen changes, its bottom edge where it was', async () => {
   const { shown, opening } = phoneAt(THE_USERS_PHONE);
   const ui = await opening;
 
@@ -148,7 +159,7 @@ test('on the phone the pad hint area follows the safe area and the canvas height
   ui.resize(THE_USERS_IPHONE.width, THE_USERS_IPHONE.height);
   settle(ui);
 
-  assert.deepEqual(boxOf(ui, MOBILE), { x: 136, y: 365, width: 157, height: 69 });
+  assert.deepEqual(boxOf(ui, MOBILE), { x: 136, y: 334, width: 257, height: 100 });
 });
 
 for (const { what, slot, panel } of [
@@ -161,12 +172,12 @@ for (const { what, slot, panel } of [
     ui.open(MOBILE, `${MOBILE}_${slot}`, panel);
     settle(ui);
 
-    assert.deepEqual(boxOf(ui, MOBILE), { x: 141, y: 6, width: 168, height: 74 });
+    assert.deepEqual(boxOf(ui, MOBILE), { x: 141, y: 6, width: 276, height: 108 });
 
     assert.ok(ui.close(MOBILE, `${MOBILE}_${slot}`));
     settle(ui);
 
-    assert.deepEqual(boxOf(ui, MOBILE), { x: 141, y: 393, width: 168, height: 74 });
+    assert.deepEqual(boxOf(ui, MOBILE), { x: 141, y: 359, width: 276, height: 108 });
   });
 }
 

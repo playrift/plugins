@@ -34,7 +34,7 @@ import {
 import { clientClock, scaled } from '../lib/lib.engine';
 import { opsound, setNoClickThrough } from '../lib/lib.helpers';
 import { Anchor, clampDeadSides, HelperDodges, OverlayDodge, overlayInit } from '../lib/lib.overlay';
-import { PadHintArea, padHintAreaHeight, padHintAreaWidth } from '../lib/lib.pad-hint-area';
+import { PadHintArea, padHintAreaPhoneHeight, padHintAreaPhoneWidth } from '../lib/lib.pad-hint-area';
 import {
   ChatColumn,
   Compass,
@@ -772,8 +772,8 @@ function PadHintAreaLayout(): Component {
 }
 
 function placePadHintArea(canvasHeight: Int, raised: Boolean, inCutscene: Boolean): void {
-  const width: Int = padHintAreaWidth(canvasHeight);
-  const height: Int = padHintAreaHeight(canvasHeight);
+  const width: Int = padHintAreaPhoneWidth(canvasHeight);
+  const height: Int = padHintAreaPhoneHeight(canvasHeight);
   if (raised) {
     padHintAreaRef.props = {
       x: PadHintArea.PHONE_MARGIN,
