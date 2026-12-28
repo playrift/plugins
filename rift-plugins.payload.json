@@ -2,7 +2,7 @@
   "repository": "Rift",
   "product": "plugin-index",
   "channel": "stable",
-  "seq": 43,
+  "seq": 44,
   "plugins": [
     {
       "id": "rift.ui.default",
@@ -462,6 +462,19 @@
           "jar": "https://github.com/playrift/plugins/releases/download/rift.actions.movement-1.0.2/rift.actions.movement-1.0.2.jar",
           "sha256": "0119f87917a436fd4e4bc9eb412020a10f8a0aad07409883cac2f6db8fe47f12",
           "size": 40104
+        },
+        {
+          "version": "1.0.3",
+          "engine": "^1.0.0",
+          "depends": {
+            "rift.actions.queue": "^1.0.0",
+            "rift.movement.pathfinding": "^1.0.0"
+          },
+          "optional": {},
+          "ts2_binding": "ts2-kotlin/2",
+          "jar": "https://github.com/playrift/plugins/releases/download/rift.actions.movement-1.0.3/rift.actions.movement-1.0.3.jar",
+          "sha256": "3a785343bca55cf6e91d317c356d514242ce36d67a2420a91744182ac0d25b02",
+          "size": 41799
         }
       ]
     },

@@ -38,6 +38,7 @@ When the walk ends, the action chained after it starts that same tick, so the pl
 | a world object | beside it, turning to face it on arrival |
 | a world item | onto it, or beside it when it's on a table, turning to it |
 | an NPC or a player | beside them, facing them, and following them if they move |
+| any entity | by its kind, as one of the above |
 
 To stop within range instead of beside a target, such as talking across a counter, add within:  
 ```
